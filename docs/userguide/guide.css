@@ -1,0 +1,91 @@
+@page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+:root { --accent: #1f5fbf; --ink: #1c2733; --muted: #5b6875; --line: #d5dde7; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.5; color: var(--ink); margin: 0; }
+
+h1, h2, h3 { color: var(--ink); line-height: 1.25; break-after: avoid; page-break-after: avoid; }
+h1 { font-size: 22pt; font-weight: 600; margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 2px solid var(--accent); }
+h1.chapter, section.front { break-before: page; page-break-before: always; }
+section.front:first-of-type { break-before: auto; page-break-before: auto; }
+h1 .num { display: inline-block; min-width: 13mm; color: var(--accent); }
+h1.appendix .num::before { content: "Appendix "; font-size: 11pt; display: block; color: var(--muted); font-weight: 400; }
+h2 { font-size: 14pt; font-weight: 600; color: var(--accent); margin: 8mm 0 2.5mm; }
+h3 { font-size: 11pt; font-weight: 600; margin: 5mm 0 1.5mm; }
+p { margin: 0 0 2.5mm; }
+p.lead { font-size: 11pt; color: var(--muted); }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #f2f5f9; padding: 0 1mm; border-radius: 2px; }
+.kbd { font-family: Consolas, monospace; font-size: 9pt; border: 1px solid #b8c2ce; border-bottom-width: 2px; border-radius: 3px; padding: 0 1.2mm; background: #fafbfc; }
+
+/* numbered procedures */
+ol.steps { list-style: none; counter-reset: step; padding-left: 0; }
+ol.steps > li { counter-increment: step; position: relative; padding-left: 8mm; margin-bottom: 1.6mm; break-inside: avoid; }
+ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0.3mm; width: 5mm; height: 5mm; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: 8pt; font-weight: 600; text-align: center; line-height: 5mm; }
+
+/* figures */
+body { counter-reset: fig; }
+figure { margin: 4mm 0 5mm; text-align: center; break-inside: avoid; page-break-inside: avoid; counter-increment: fig; }
+figure img { max-width: 100%; max-height: 190mm; border: 1px solid var(--line); box-shadow: 0 0.5mm 1.5mm rgba(0,0,0,0.12); }
+figure img.w80 { max-width: 80%; }
+figure img.w70 { max-width: 70%; }
+figure img.w60 { max-width: 55%; }
+figure img.tall { max-height: 200mm; }
+figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 1.5mm; }
+figcaption::before { content: "Figure " counter(fig) ". "; font-weight: 600; color: var(--ink); }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 9pt; }
+table.grid th, table.grid td { border: 1px solid var(--line); padding: 1.3mm 2mm; vertical-align: top; text-align: left; }
+table.grid thead th, table.grid tr:first-child th { background: #eef3fb; font-weight: 600; }
+table.grid.compact td, table.grid.compact th { padding: 1mm 1.8mm; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+thead { display: table-header-group; }
+table.kv th { text-align: left; width: 32%; padding: 1.5mm 2mm; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.kv td { padding: 1.5mm 2mm; border-bottom: 1px solid var(--line); }
+
+/* permission matrix */
+table.perm { font-size: 7.4pt; }
+table.perm th, table.perm td { border: 1px solid var(--line); padding: 0.8mm 1mm; text-align: center; }
+table.perm td.p { text-align: left; white-space: nowrap; }
+table.perm thead th { background: #eef3fb; height: 30mm; vertical-align: bottom; }
+table.perm thead th span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: 600; }
+table.perm td.y { color: var(--accent); font-weight: 700; }
+
+/* callouts */
+.callout { border-left: 3.5px solid; border-radius: 2px; padding: 2mm 3mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.callout > b:first-child { display: inline-block; margin-right: 1.5mm; }
+.callout.note { border-color: #5b6875; background: #f3f5f8; }
+.callout.tip { border-color: #2e7d32; background: #eef7ef; }
+.callout.tip > b:first-child { color: #2e7d32; }
+.callout.important { border-color: #c77700; background: #fff6e8; }
+.callout.important > b:first-child { color: #9a5b00; }
+
+/* status chips */
+.chip { display: inline-block; font-size: 7.5pt; line-height: 1.3; padding: 0.2mm 1.6mm; border-radius: 8px; border: 1px solid #b8c2ce; color: #3c4a57; background: #f4f6f8; white-space: nowrap; }
+.chip.ok { border-color: #8cc59a; background: #e9f6ec; color: #1f6b33; }
+.chip.warn { border-color: #f0bf6e; background: #fff4e0; color: #8a5300; }
+.chip.bad { border-color: #ec9a94; background: #fdecea; color: #a12a20; }
+
+/* passage flow */
+.flow { display: flex; align-items: stretch; gap: 1.2mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.flow .step { flex: 1; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 2px; padding: 2mm; font-size: 8.3pt; line-height: 1.35; background: #fafcff; }
+.flow .step b { display: block; font-size: 9pt; margin-bottom: 0.8mm; }
+.flow .step span { display: inline-block; width: 4.5mm; height: 4.5mm; border-radius: 50%; background: var(--accent); color: #fff; font-size: 7.5pt; text-align: center; line-height: 4.5mm; margin-bottom: 1mm; }
+.flow .arrow { align-self: center; color: var(--accent); font-size: 14pt; }
+
+/* table of contents */
+#toc ol { list-style: none; padding: 0; margin: 0; }
+#toc li { margin: 0; }
+#toc a { color: var(--ink); text-decoration: none; display: flex; align-items: baseline; }
+#toc a .t { flex: 0 1 auto; }
+#toc a .dots { flex: 1 1 auto; border-bottom: 1px dotted #9aa6b2; margin: 0 1.5mm; transform: translateY(-1mm); }
+#toc a .pg { flex: 0 0 auto; min-width: 7mm; text-align: right; }
+#toc > ol > li { margin-top: 2.2mm; break-inside: avoid; }
+#toc > ol > li > a { font-weight: 600; font-size: 10.5pt; }
+#toc > ol > li > a .n { color: var(--accent); min-width: 9mm; display: inline-block; }
+#toc ol ol { padding-left: 9mm; font-size: 9.5pt; }
+#toc ol ol li { margin-top: 0.6mm; }
+
+a { color: var(--accent); }

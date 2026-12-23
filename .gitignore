@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.tools/
+.env
+simulator/.buffer/
+*.log
+tests/dist
+ai/models/*.pkl
+backups/

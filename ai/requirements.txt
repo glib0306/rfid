@@ -1,0 +1,4 @@
+# Optional: without these the engine falls back to plain-Python models (lower accuracy).
+# Versions that support Python 3.7 (tested with 3.7.9); newer Python can use newer versions.
+numpy>=1.21,<2
+scikit-learn>=1.0,<1.4

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SmartCampus RFID User Guide</title>
+<style>
+  @page { size: A4; margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1c2733; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; }
+  .band { position: absolute; left: 0; right: 0; top: 0; height: 118mm; background: linear-gradient(135deg, #17489a 0%, #1f5fbf 60%, #2f78d6 100%); }
+  .band svg { position: absolute; right: -12mm; top: 14mm; opacity: 0.16; }
+  .brand { position: absolute; left: 22mm; top: 22mm; color: #fff; font-size: 11pt; letter-spacing: 0.3mm; text-transform: uppercase; opacity: 0.9; }
+  .title { position: absolute; left: 22mm; top: 50mm; color: #fff; }
+  .title h1 { font-size: 40pt; font-weight: 600; margin: 0; line-height: 1.05; }
+  .title p { font-size: 16pt; margin: 4mm 0 0; font-weight: 300; }
+  .body { position: absolute; left: 22mm; right: 22mm; top: 136mm; }
+  .body h2 { font-size: 15pt; font-weight: 600; margin: 0 0 4mm; }
+  .body p { font-size: 11pt; line-height: 1.55; color: #3c4a57; margin: 0 0 3mm; max-width: 150mm; }
+  .areas { display: flex; flex-wrap: wrap; gap: 2.5mm; margin-top: 8mm; }
+  .areas span { border: 1px solid #c9d6ea; background: #f2f6fc; color: #17489a; border-radius: 10px; padding: 1mm 3.5mm; font-size: 9.5pt; }
+  .meta { position: absolute; left: 22mm; right: 22mm; bottom: 20mm; border-top: 1px solid #d5dde7; padding-top: 4mm; display: flex; justify-content: space-between; font-size: 9.5pt; color: #5b6875; }
+  .meta b { color: #1c2733; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="band">
+    <svg width="130mm" height="130mm" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="3">
+      <path d="M50 60 a4 4 0 1 0 0.01 0"/>
+      <path d="M38 50 a17 17 0 0 1 24 0"/>
+      <path d="M28 40 a31 31 0 0 1 44 0"/>
+      <path d="M18 30 a45 45 0 0 1 64 0"/>
+      <rect x="30" y="68" width="40" height="26" rx="4"/>
+    </svg>
+  </div>
+  <div class="brand">SmartCampus RFID</div>
+  <div class="title">
+    <h1>User Guide</h1>
+    <p>Student movement, attendance, security and crowd control</p>
+  </div>
+  <div class="body">
+    <h2>For school staff, administrators and parents</h2>
+    <p>How to use the SmartCampus RFID web dashboard and parent portal: monitoring the campus, managing students and cards, attendance, timetables, library, laboratories and transport, security and emergency headcounts, reports, forecasting and system administration.</p>
+    <div class="areas">
+      <span>Getting started</span><span>Monitoring</span><span>Students &amp; cards</span><span>Attendance</span>
+      <span>Campus services</span><span>Security &amp; safety</span><span>Reports &amp; audit</span><span>Administration</span><span>Parent portal</span>
+    </div>
+  </div>
+  <div class="meta">
+    <div><b>Version 1.0</b> · 22 December 2026</div>
+    <div>Release 0.1</div>
+  </div>
+</div>
+</body>
+</html>

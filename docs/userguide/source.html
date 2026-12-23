@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SmartCampus RFID User Guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+
+<!-- ============================ Front matter ============================ -->
+<section class="front" id="doc-info">
+  <h1 class="plain" id="about-this-guide">About this guide</h1>
+  <table class="kv">
+    <tr><th>Document</th><td>SmartCampus RFID User Guide</td></tr>
+    <tr><th>Version</th><td>1.0</td></tr>
+    <tr><th>Date</th><td>22 December 2026</td></tr>
+    <tr><th>Applies to</th><td>SmartCampus RFID web dashboard and parent portal, release 0.1, installed on the school's local network</td></tr>
+    <tr><th>Related documents</th><td>Software Requirements Specification and Hardware Requirements Specification (SCR-SRS-001); <code>README.md</code> (installation and technical operation)</td></tr>
+  </table>
+
+  <h3>Who this guide is for</h3>
+  <p>This guide explains how to use SmartCampus RFID day to day. It is written for:</p>
+  <ul>
+    <li><b>School leaders and office staff</b>: the dashboard, students, attendance, reports and announcements.</li>
+    <li><b>Security staff</b>: crowd monitoring, alerts, gates, manual overrides and emergency headcounts.</li>
+    <li><b>Teachers</b>: classroom attendance and timetables.</li>
+    <li><b>Librarians and transport staff</b>: library loans, laboratory access, buses and boarding.</li>
+    <li><b>IT administrators</b>: users, backups, data import, device registration and parent accounts.</li>
+    <li><b>Parents and guardians</b>: the parent portal (chapter 10 is written for you and can be read on its own).</li>
+  </ul>
+  <p>Installing the software, connecting gate hardware and tuning the database are covered in the technical <code>README.md</code>, not here.</p>
+
+  <h3>Conventions</h3>
+  <table class="grid compact">
+    <tr><th style="width:32%">You see</th><th>It means</th></tr>
+    <tr><td><b>Close day</b></td><td>A button, tab, menu item or field label, exactly as it appears on screen.</td></tr>
+    <tr><td><b>Attendance › Monthly</b></td><td>Open the <b>Attendance</b> page from the left-hand menu, then the <b>Monthly</b> tab.</td></tr>
+    <tr><td><span class="kbd">RESTORE</span></td><td>Text you type exactly as shown.</td></tr>
+  </table>
+  <div class="callout note"><b>Note</b> Extra information that helps you understand a feature.</div>
+  <div class="callout tip"><b>Tip</b> A quicker or better way to do something.</div>
+  <div class="callout important"><b>Important</b> Something that affects records, privacy or safety. Read it before you act.</div>
+
+  <h3>About the screenshots</h3>
+  <p>The screenshots come from a demonstration installation with 1,500 simulated students, three gates and simulated card readers and counters. All names, admission numbers and telephone numbers are fictitious. Your school's numbers, names and menu items will differ, and you only see the pages your role allows.</p>
+</section>
+
+<section class="front" id="toc-section">
+  <h1 class="plain" id="contents">Contents</h1>
+  <nav id="toc"><!-- filled in by build.cjs --></nav>
+</section>
+
+<!-- ============================ 1 Introduction ============================ -->
+<h1 class="chapter" id="ch1"><span class="num">1</span>Introduction</h1>
+
+<h2 id="s1-1">1.1 What SmartCampus RFID does</h2>
+<p>SmartCampus RFID records how students move through the school, using the RFID card every student carries. It brings together:</p>
+<ul>
+  <li><b>Gate access</b>: each card tap at a gate lane is checked against the card, the student's status and the gate's rules, and the gate is told to open or stay closed.</li>
+  <li><b>Passage counting</b>: overhead people counters count every person who actually walks through, in each direction.</li>
+  <li><b>Campus attendance</b>: a student is marked present (or late) only when a card grant and a counted passage match.</li>
+  <li><b>Classroom, laboratory, library and bus readers</b>: lesson attendance, lab access control, library visits and loans, and bus boarding.</li>
+  <li><b>Crowd control</b>: live occupancy, gate load, congestion warnings and arrival forecasts.</li>
+  <li><b>Security</b>: alerts for refused, lost or unknown cards, suspected tailgating and device failures; incident records; emergency headcounts.</li>
+  <li><b>Parent portal</b>: arrival and departure times, attendance, bus boarding, notifications and school announcements.</li>
+  <li><b>Reports and audit</b>: 17 reports in PDF, Excel and CSV, and a log of every sensitive action.</li>
+</ul>
+<p>Everything runs on the school's own network. No data leaves the school unless your IT administrator connects an SMS or e-mail gateway for parent notifications.</p>
+
+<h2 id="s1-2">1.2 How a gate passage is recorded</h2>
+<p>A card tap and a person walking through the gate are two separate events. The system records a movement only when both happen.</p>
+<div class="flow">
+  <div class="step"><span>1</span><b>Tap</b>The student taps their card on the lane reader.</div>
+  <div class="arrow">›</div>
+  <div class="step"><span>2</span><b>Decision</b>The server checks the card, student and gate rules and answers <i>granted</i> or <i>denied</i>.</div>
+  <div class="arrow">›</div>
+  <div class="step"><span>3</span><b>Passage</b>The people counter above the lane counts a person passing in the same direction.</div>
+  <div class="arrow">›</div>
+  <div class="step"><span>4</span><b>Match</b>A grant and a passage within 10 seconds become a <i>confirmed movement</i>.</div>
+  <div class="arrow">›</div>
+  <div class="step"><span>5</span><b>Result</b>Presence and attendance update; guardians are notified; dashboards refresh.</div>
+</div>
+<p>Two situations are handled specially:</p>
+<ul>
+  <li><b>A grant with no passage</b> (the student tapped and turned back) changes nothing. The student is not marked present.</li>
+  <li><b>A passage with no grant</b> raises a <b>passage unmatched</b> alert. This usually means someone followed another person through (tailgating) or a barrier was forced.</li>
+</ul>
+<p>If the network to the server fails, gate controllers keep working from a copy of the card list. They store their decisions and send them when the connection returns, so nothing is lost and nothing is counted twice.</p>
+
+<h2 id="s1-3">1.3 What the system does not do</h2>
+<div class="callout important"><b>Important</b> Read this section before relying on the system for safety decisions.</div>
+<ul>
+  <li><b>It never stops anyone leaving in an emergency.</b> Fire-alarm release, emergency egress and turnstile safety are handled by the gate hardware and work even if this software is down. The software itself never refuses an exit because of time of day, gate settings or student status.</li>
+  <li><b>An emergency headcount is not proof of safety.</b> The system shows each student's last confirmed gate movement only. Every student must be confirmed in person.</li>
+  <li><b>AI forecasts are advice.</b> Forecasts and congestion predictions help staff plan. They never open, close or change gates.</li>
+  <li><b>No queue wait times.</b> Estimating waiting time needs queue-length sensors, which are not installed, so the system does not show them.</li>
+  <li><b>A card is not an identity check.</b> Cards can be lent or stolen. Staff should still check faces, especially at the gate and during emergencies.</li>
+</ul>
+
+<h2 id="s1-4">1.4 Roles</h2>
+<p>Every user account has one or more roles. A role decides which pages appear in your menu and what you can change. Ask your IT administrator if you need a page you cannot see. The full list of permissions per role is in Appendix C.</p>
+<table class="grid">
+  <thead><tr><th style="width:24%">Role</th><th style="width:28%">Typical user</th><th>Main work</th></tr></thead>
+  <tr><td>Super Administrator</td><td>Head of IT or system owner</td><td>Everything, including manual gate overrides.</td></tr>
+  <tr><td>System Administrator</td><td>IT staff</td><td>Everything except manual gate overrides.</td></tr>
+  <tr><td>School Director</td><td>Principal, deputy</td><td>Dashboards, attendance, crowd, security, audit, reports, announcements, emergencies (view only for records).</td></tr>
+  <tr><td>Security Manager</td><td>Head of security</td><td>Security alerts and incidents, cards, gates and devices, overrides, emergencies, AI models.</td></tr>
+  <tr><td>Security Officer</td><td>Gate and patrol staff</td><td>Dashboard, crowd, alerts, overrides, emergencies.</td></tr>
+  <tr><td>Teacher</td><td>Subject teacher</td><td>Classroom attendance, timetables, student look-up.</td></tr>
+  <tr><td>Class Teacher</td><td>Form or home-room teacher</td><td>As Teacher, plus correcting campus attendance.</td></tr>
+  <tr><td>Attendance Officer</td><td>Office staff</td><td>Attendance, corrections, closing the day, attendance reports.</td></tr>
+  <tr><td>Transport Manager</td><td>Transport office</td><td>Buses, drivers, routes, rider assignments, boarding log.</td></tr>
+  <tr><td>Librarian</td><td>Library staff</td><td>Library loans, laboratory access, room activity.</td></tr>
+  <tr><td>Auditor</td><td>Internal or external auditor</td><td>Audit log, alerts, attendance, devices and reports (read only).</td></tr>
+  <tr><td>IT Administrator</td><td>Technician</td><td>Users, settings, backups, data import and export, devices, AI models.</td></tr>
+  <tr><td>Parent or Guardian</td><td>Parents</td><td>The parent portal only.</td></tr>
+</table>
+
+<h2 id="s1-5">1.5 Where to start</h2>
+<table class="grid">
+  <thead><tr><th style="width:30%">If you are…</th><th>Read</th></tr></thead>
+  <tr><td>New to the system</td><td>Chapter 2 (signing in and finding your way around), then the chapters for your role.</td></tr>
+  <tr><td>Office or attendance staff</td><td>Chapters 4 and 5, and section 8.1 (reports).</td></tr>
+  <tr><td>A teacher</td><td>Sections 5.5 (classroom attendance) and 6.1 (timetable).</td></tr>
+  <tr><td>Security staff</td><td>Chapters 3 and 7, and the procedures in chapter 11.</td></tr>
+  <tr><td>A librarian or transport manager</td><td>Sections 6.2 and 6.3.</td></tr>
+  <tr><td>An IT administrator</td><td>Chapter 9 and chapter 12.</td></tr>
+  <tr><td>A parent or guardian</td><td>Chapter 10.</td></tr>
+</table>
+
+<!-- ============================ 2 Getting started ============================ -->
+<h1 class="chapter" id="ch2"><span class="num">2</span>Getting started</h1>
+
+<h2 id="s2-1">2.1 Opening SmartCampus RFID</h2>
+<p>SmartCampus RFID runs in a web browser. Use a current version of Microsoft Edge, Google Chrome or Mozilla Firefox on a school computer, tablet or phone connected to the school network. Your IT administrator will give you the address to open (for example <code>https://smartcampus.school.local</code>). Bookmark it.</p>
+<p>The system is only reachable on the school's network. It cannot be opened from home unless your school has set up secure remote access.</p>
+
+<h2 id="s2-2">2.2 Signing in</h2>
+<figure><img src="img/01-login.jpg" class="w60" alt="Sign-in page"><figcaption>The sign-in page</figcaption></figure>
+<ol class="steps">
+  <li>Open the SmartCampus RFID address. The sign-in page appears.</li>
+  <li>Type your <b>Username</b> and <b>Password</b>.</li>
+  <li>Select <b>Sign in</b>.</li>
+  <li>If you use two-factor sign-in, a code box appears. Type the 6-digit code from your authenticator app and select <b>Sign in</b> again.</li>
+</ol>
+<p>You arrive on the <b>Dashboard</b>, or on the first page your role allows.</p>
+<div class="callout important"><b>Important</b> After <b>5 wrong passwords</b> your account is locked for <b>15 minutes</b>. A user manager can unlock it sooner (section 9.2). Every sign-in, successful or not, is written to the audit log.</div>
+<p><b>How long you stay signed in.</b> Your sign-in belongs to the browser tab you used. It ends when you close the tab or sign out, and after 8 hours at most. Changing your password, an administrator disabling your account, or turning on two-factor sign-in also signs you out everywhere.</p>
+
+<h2 id="s2-3">2.3 Two-factor sign-in</h2>
+<p>Two-factor sign-in protects your account with a second step: a 6-digit code from an authenticator app on your phone, which changes every 30 seconds. Anyone who learns your password still cannot sign in without your phone.</p>
+<p>It is available to every user. Users who can change security settings (super and system administrators, security managers and IT administrators) see a reminder in <b>Settings &amp; Account</b> until they turn it on, and should do so.</p>
+
+<h3>Turning it on</h3>
+<ol class="steps">
+  <li>Install an authenticator app on your phone, for example Microsoft Authenticator, Google Authenticator or Aegis.</li>
+  <li>Open <b>Settings &amp; Account</b>. In the <b>Two-factor sign-in</b> card, select <b>Set up with an authenticator app</b>.</li>
+  <li>In the app, add an account and scan the QR code on screen. If you cannot scan, add the account by hand: choose a <i>time-based</i> account and type the key shown under the QR code.</li>
+  <li>Type the 6-digit code the app now shows into <b>Code from the app</b>, then select <b>Turn on</b>.</li>
+  <li>You are signed out. Sign in again with your password and a code from the app.</li>
+</ol>
+<figure><img src="img/40-mfa-setup.jpg" alt="Two-factor setup with QR code"><figcaption>Setting up two-factor sign-in. The QR code and key are created on screen for you only.</figcaption></figure>
+<div class="callout important"><b>Important</b> Treat the QR code and key like a password. Do not photograph them, print them or share them. If someone else may have seen them, turn two-factor sign-in off and set it up again; this creates a new key.</div>
+
+<h3>Signing in with a code</h3>
+<p>After your password, type the code currently shown in the app. If the code is refused, wait for the next code and try again, and check that the clock on your phone is set automatically: codes depend on the time. A wrong code counts as a failed sign-in.</p>
+
+<h3>Turning it off, or moving to a new phone</h3>
+<p>In <b>Settings &amp; Account › Two-factor sign-in</b>, type your <b>Password</b> and a current <b>Code</b> and select <b>Turn off</b>. Then set it up again on the new phone.</p>
+<p><b>Lost your phone?</b> Ask a user manager (IT administrator or system administrator) to reset your two-factor sign-in (section 9.2). They will confirm who you are first. You can then sign in with your password alone; set up two-factor sign-in again straight away.</p>
+
+<h2 id="s2-4">2.4 Finding your way around</h2>
+<figure><img src="img/02-dashboard.jpg" alt="Dashboard with menu"><figcaption>The screen layout: menu on the left, page title and status at the top</figcaption></figure>
+<ul>
+  <li><b>Menu (left).</b> Lists the pages your role allows. The page you are on is highlighted.</li>
+  <li><b>Page title (top).</b> The name of the current page.</li>
+  <li><b>Live / Offline (top right).</b> <span class="chip ok">Live</span> means the page receives updates the moment they happen: new gate events, alerts and counts appear without reloading. <span class="chip">Offline</span> means the live connection dropped; the page reconnects by itself. Until then, reload the page to see new data.</li>
+  <li><b>Your name and role</b>, and the <b>sign-out</b> button (arrow icon) next to them.</li>
+</ul>
+<p>Most lists have a search box and filters above them, and page controls below. Select a row to open its details where that is available (for example a student record). Coloured labels show status: green for normal or active, orange for warnings, red for problems.</p>
+<div class="callout tip"><b>Tip</b> Pages are loaded the first time you open them. If a page ever shows <i>"This page could not be loaded"</i>, the system has probably just been updated: select <b>Reload</b>.</div>
+
+<h2 id="s2-5">2.5 Changing your password</h2>
+<ol class="steps">
+  <li>Open <b>Settings &amp; Account</b>.</li>
+  <li>Under <b>Change my password</b>, type your <b>Current password</b>, then the new one twice. It must be at least 10 characters.</li>
+  <li>Select <b>Change password</b>. You are signed out of every browser and device, and sign in again with the new password.</li>
+</ol>
+<p>Use a long password you do not use anywhere else. Never tell anyone your password, including IT staff: they never need it.</p>
+
+<h2 id="s2-6">2.6 Signing out</h2>
+<p>Select the sign-out arrow at the top right. Always sign out on shared computers. Closing the browser tab also ends your session.</p>
+
+<!-- ============================ 3 Monitoring ============================ -->
+<h1 class="chapter" id="ch3"><span class="num">3</span>Monitoring the campus</h1>
+
+<h2 id="s3-1">3.1 Dashboard</h2>
+<p>The dashboard gives a one-page view of today. Every figure updates live.</p>
+<figure><img src="img/02-dashboard.jpg" alt="Dashboard"><figcaption>The dashboard during the morning arrival period</figcaption></figure>
+<table class="grid">
+  <thead><tr><th style="width:26%">Tile</th><th>What it shows</th></tr></thead>
+  <tr><td>Active students</td><td>Students whose status is active.</td></tr>
+  <tr><td>Present today</td><td>Students with a confirmed entry today, including late arrivals and excused students. The line below gives late, excused and the attendance percentage.</td></tr>
+  <tr><td>Not present</td><td>Active students with no confirmed entry yet today.</td></tr>
+  <tr><td>On campus now</td><td>Students whose last confirmed movement was an entry, and how many have already left.</td></tr>
+  <tr><td>Access today</td><td>Card decisions at the gates today, and how many were denied.</td></tr>
+  <tr><td>Devices online</td><td>Readers, controllers and counters in contact with the server.</td></tr>
+  <tr><td>Open alerts</td><td>Alerts not yet acknowledged, and how many are critical.</td></tr>
+  <tr><td>Gates</td><td>Gates flowing normally out of all gates.</td></tr>
+</table>
+<p>Below the tiles:</p>
+<ul>
+  <li><b>Occupancy</b> compares the people counters (everyone on campus, including staff and visitors) with RFID-confirmed students. <span class="chip ok">high confidence</span> means all counters are online and the two figures agree.</li>
+  <li><b>Gate traffic</b> shows each gate's load as a percentage of its lane capacity, with entries, exits and denials per minute.</li>
+  <li><b>Entries per 15 minutes: forecast vs actual</b> compares today's arrivals with the forecast and the usual range.</li>
+  <li><b>Live activity</b> lists the latest confirmed entries and exits.</li>
+</ul>
+
+<h2 id="s3-2">3.2 Crowd &amp; Gates</h2>
+<p>Use this page during busy periods such as morning arrival and dismissal.</p>
+<figure><img src="img/03-crowd.jpg" class="tall" alt="Crowd and gates page"><figcaption>Crowd &amp; Gates during a rush: North Main Gate is congested</figcaption></figure>
+<ul>
+  <li><b>Window</b> (top right) sets the period the charts cover.</li>
+  <li><b>Gate load and recommendations</b> labels each gate <span class="chip ok">normal</span>, <span class="chip warn">busy</span> or <span class="chip bad">congested</span>. By default a gate is busy from 70% of its lane capacity and congested from 90% (section 9.1). When one gate is overloaded the page suggests a less busy gate, for example <i>"Direct students to South Gate (20% utilized)"</i>.</li>
+  <li><b>Entries and exits per minute</b> and <b>Passages per gate per minute</b> show the flow over the window.</li>
+  <li><b>Arrival forecast</b> shows the expected arrivals for the chosen date in 15-minute steps. It may show <i>Calculating the forecast…</i> for a few seconds.</li>
+  <li><b>Forecast models</b> shows which model produced the forecast and how accurate it has been.</li>
+  <li><b>Occupancy over the last 24 hours</b> is recorded every minute.</li>
+</ul>
+<div class="callout note"><b>Note</b> Crowd warnings and critical crowd alerts also appear on the <b>Security</b> page and are sent live to signed-in security staff.</div>
+
+<!-- ============================ 4 Students and cards ============================ -->
+<h1 class="chapter" id="ch4"><span class="num">4</span>Students and cards</h1>
+
+<h2 id="s4-1">4.1 Finding a student</h2>
+<figure><img src="img/04-students.jpg" alt="Students list"><figcaption>The Students page</figcaption></figure>
+<p>Type part of a name, an admission number or a card's credential ID in the search box. Narrow the list with <b>Status</b> and <b>Class</b>. The <b>Card</b> column shows the student's card and its status; <b>Today</b> shows whether the student is on campus. Select a row to open the student record.</p>
+
+<h2 id="s4-2">4.2 The student record</h2>
+<figure><img src="img/05-student-record.jpg" alt="Student record"><figcaption>A student record</figcaption></figure>
+<p>The record shows the student's details, status, whether they are on campus now, and their RFID card. It has three tabs:</p>
+<ul>
+  <li><b>Guardians &amp; history</b>: guardians and their contact details, and every change made to the record.</li>
+  <li><b>Attendance</b>: the student's recent attendance.</li>
+  <li><b>Movements</b>: every gate decision for the student, with gate, direction and whether a counted passage confirmed it. Viewing movements is recorded in the audit log.</li>
+</ul>
+<figure><img src="img/06-student-movements.jpg" alt="Student movements"><figcaption>The Movements tab</figcaption></figure>
+<p>Buttons at the top of the record (shown only if your role may make changes):</p>
+<ul>
+  <li><b>Edit</b>: correct name, date of birth, gender or class.</li>
+  <li><b>Change status</b>: <i>active</i>, <i>suspended</i>, <i>transferred</i>, <i>graduated</i> or <i>withdrawn</i>. Only active students are let in at the gates. Exits are never refused, whatever the status. A reason is required and recorded.</li>
+  <li><b>Add guardian</b>: <b>Full name</b>, <b>Relationship</b>, <b>Phone</b>, <b>Email</b>, and whether they are an <b>Emergency contact</b>.</li>
+  <li><b>Issue card</b> or <b>Replace card</b>: see section 4.4.</li>
+</ul>
+
+<h2 id="s4-3">4.3 Registering a new student</h2>
+<ol class="steps">
+  <li>On <b>Students</b>, select <b>Register student</b>.</li>
+  <li>Enter the <b>Admission number</b>, <b>First name</b>, <b>Last name</b>, <b>Date of birth</b>, <b>Gender</b> and <b>Class</b>, then select <b>Save</b>.</li>
+  <li>Open the new record and select <b>Add guardian</b> for each parent or guardian.</li>
+  <li>Select <b>Issue card</b> to give the student a card (section 4.4).</li>
+</ul>
+<p>To register many students at once, for example at the start of a year, use the CSV import (section 9.4).</p>
+
+<h2 id="s4-4">4.4 Issuing and replacing a student's card</h2>
+<p><b>Issuing a first card.</b> In the student record select <b>Issue card</b>, search the inventory for the card you are handing over (type the credential ID printed or encoded on it), choose it under <b>Card from inventory</b> and confirm. The card works at the gates immediately.</p>
+<p><b>Replacing a card</b> (lost, damaged or stolen):</p>
+<ol class="steps">
+  <li>Open the student record and select <b>Replace card</b>.</li>
+  <li>Choose the new card from the inventory.</li>
+  <li>Under <b>Old card becomes</b>, choose <b>Lost</b> if the old card is missing (any later use raises a critical security alert) or <b>Revoked</b> if it was damaged or handed back.</li>
+  <li>Type a <b>Reason</b> and confirm. The old card stops working at once.</li>
+</ol>
+<div class="callout important"><b>Important</b> Always mark a missing card as lost. A lost card that is used again may be in the wrong hands, and security staff are alerted at once.</div>
+
+<h2 id="s4-5">4.5 Managing RFID cards</h2>
+<figure><img src="img/07-cards.jpg" alt="RFID cards page"><figcaption>The RFID Cards page</figcaption></figure>
+<p>The <b>RFID Cards</b> page lists every card. The chips at the top count cards by status; select one to filter. Search by credential ID, admission number or name.</p>
+<table class="grid">
+  <thead><tr><th style="width:16%">Status</th><th>Meaning</th><th style="width:30%">At the gate</th></tr></thead>
+  <tr><td><span class="chip">inventory</span></td><td>Registered but not given to a student.</td><td>Refused (card not issued).</td></tr>
+  <tr><td><span class="chip ok">active</span></td><td>Assigned to a student and in use.</td><td>Accepted if the student and gate rules allow.</td></tr>
+  <tr><td><span class="chip warn">blocked</span></td><td>Temporarily stopped, for example pending an enquiry. Can be unblocked.</td><td>Refused, with a security alert.</td></tr>
+  <tr><td><span class="chip bad">lost</span></td><td>Reported lost or stolen.</td><td>Refused, with a <b>critical</b> security alert.</td></tr>
+  <tr><td><span class="chip">revoked</span></td><td>Permanently withdrawn. Cannot be reactivated.</td><td>Refused, with a security alert.</td></tr>
+</table>
+<p>Actions in each row (with permission to change cards):</p>
+<ul>
+  <li><b>History</b>: status changes (who, when and why) and the card's recent use at the gates.</li>
+  <li><b>Assign</b> (inventory cards): give the card to a student.</li>
+  <li><b>Block</b> or <b>Lost</b> (active cards), <b>Unblock</b> (blocked cards), <b>Revoke</b> (any card not yet revoked). Each asks for a reason, which is kept in the history and the audit log.</li>
+</ul>
+<p><b>Registering new cards.</b> Select <b>Register card</b> and enter the <b>Credential ID</b> written to the card when it was encoded, optionally the <b>Card UID</b> (stored only as a one-way hash), the <b>Card type</b> and the <b>Expires</b> date. New cards go into the inventory.</p>
+<figure><img src="img/08-card-register.jpg" class="w80" alt="Register card dialog"><figcaption>Registering a card</figcaption></figure>
+<div class="callout note"><b>Note</b> Gates identify a card by its encrypted <i>credential ID</i>, not by the factory serial number (UID), which can be copied easily.</div>
+
+<!-- ============================ 5 Attendance ============================ -->
+<h1 class="chapter" id="ch5"><span class="num">5</span>Attendance</h1>
+
+<h2 id="s5-1">5.1 How campus attendance is worked out</h2>
+<ul>
+  <li>A student is <b>present</b> from their first <i>confirmed</i> entry of the day: a granted card tap matched with a counted passage. A tap alone is not enough.</li>
+  <li>An entry after the <b>late after</b> time (08:15 by default) marks the student <b>late</b>.</li>
+  <li>Leaving before the <b>dismissal</b> time (15:00 by default) is recorded as an <b>early departure</b>.</li>
+  <li>A student with no entry is shown as <i>not arrived yet</i> until the day is closed, when they become <b>absent</b>.</li>
+  <li><b>Excused</b> is set by staff, for example for an authorized absence.</li>
+  <li>Weekends, holidays and other non-school days are left out of attendance percentages.</li>
+</ul>
+<p>The times and school days are school rules that an administrator can change (section 9.1).</p>
+
+<h2 id="s5-2">5.2 Daily attendance</h2>
+<figure><img src="img/09-attendance.jpg" alt="Daily attendance"><figcaption>Attendance › Daily</figcaption></figure>
+<p>Choose the <b>Date</b>, and filter with <b>Show</b>, <b>Class</b> and <b>Search</b>. The tiles give the attendance rate and the number present, late, absent, excused and departed early. The list shows each student's status, first entry, last exit and where the record came from: <i>rfid</i> (gate), <i>manual</i> (staff) or <i>system</i> (closing the day).</p>
+<p><b>Correcting a record.</b> Select <b>Correct</b> in the student's row, choose the right status (<i>present</i>, <i>late</i>, <i>absent</i> or <i>excused</i>) and type the reason. The original value, the new value, your name and the reason are kept in the correction history and the audit log.</p>
+<p><b>Excel</b> downloads the day's list as a spreadsheet.</p>
+
+<h2 id="s5-3">5.3 Closing the day</h2>
+<p><b>Close day</b> marks every active student who has no attendance record for the date as <b>absent</b>. Do it once all students who are coming have arrived, normally after the end of the school day.</p>
+<ul>
+  <li>Records that already exist are not changed, so closing a day twice does no harm.</li>
+  <li>The system refuses to close a holiday, weekend or other non-school day, so no one is marked absent on those days.</li>
+  <li>An absence can still be corrected afterwards (section 5.2), for example when an excuse arrives.</li>
+</ul>
+
+<h2 id="s5-4">5.4 Monthly attendance</h2>
+<figure><img src="img/10-attendance-monthly.jpg" alt="Monthly attendance"><figcaption>Attendance › Monthly</figcaption></figure>
+<p>Choose the <b>Month</b>. Each student's present, late, excused and absent days and attendance percentage are shown, counting school days only. The note above the list tells you how many school days have been counted so far.</p>
+
+<h2 id="s5-5">5.5 Classroom attendance (teachers)</h2>
+<p>Room readers by classroom doors record when students tap in. During a lesson, a tap marks the student <b>present</b>, or <b>late</b> after the first 10 minutes. The teacher's own mark always takes priority over a tap.</p>
+<figure><img src="img/12-classroom-list.jpg" alt="Classroom attendance with class list"><figcaption>Classroom: a teacher's lessons and the class list for the selected lesson</figcaption></figure>
+<ol class="steps">
+  <li>Open <b>Classroom</b>. With <b>My lessons</b> switched on you see only your lessons for the chosen <b>Date</b>. Each lesson card shows how many students are marked.</li>
+  <li>Select a lesson. The class list shows each student's campus status today (for example <i>late</i>, with the time they came through the gate) and their lesson mark.</li>
+  <li>Use the <b>Mark</b> list to set <i>present</i>, <i>late</i>, <i>absent</i> or <i>excused</i>. Marks made by a reader show <i>rfid</i>.</li>
+  <li>To finish quickly, select <b>Unmarked → present</b> or <b>Unmarked → absent</b> to mark everyone still unmarked.</li>
+</ol>
+<div class="callout tip"><b>Tip</b> The <b>Campus</b> column helps you spot a student who is absent from your lesson but came into school today. Follow your school's procedure for missing students.</div>
+
+<!-- ============================ 6 Timetable and services ============================ -->
+<h1 class="chapter" id="ch6"><span class="num">6</span>Timetable, rooms and campus services</h1>
+
+<h2 id="s6-1">6.1 Timetable &amp; Rooms</h2>
+<p>The timetable tells the system which lesson is in which room, so classroom taps count for the right lesson. Holidays control which days count for attendance.</p>
+<figure><img src="img/13-timetable.jpg" alt="Timetable"><figcaption>Timetable &amp; Rooms › Timetable</figcaption></figure>
+<ul>
+  <li><b>Timetable</b>: choose a <b>Class</b> to see its week. <b>Add lesson</b> asks for the class, <b>Subject</b>, <b>Day</b>, <b>Start</b>, <b>End</b>, <b>Teacher</b> and <b>Room</b>. A lesson that would double-book the class, the teacher or the room is refused.</li>
+  <li><b>Classes</b>: number of students, class teacher and home room.</li>
+  <li><b>Subjects</b>: add a subject with a <b>Code</b> and <b>Name</b>.</li>
+  <li><b>Rooms</b>: each room's type (<i>classroom</i>, <i>lab</i>, <i>library</i>, <i>hall</i> or <i>other</i>), capacity, opening hours and number of readers.</li>
+  <li><b>Holidays &amp; terms</b>: public and school holidays, academic years and terms.</li>
+</ul>
+<figure><img src="img/14-holidays.jpg" alt="Holidays and terms"><figcaption>Holidays &amp; terms</figcaption></figure>
+<p>Add every holiday before it happens: type the <b>Date</b> and <b>Name</b> and select <b>Add</b>. On a holiday nobody is marked absent, and the day is left out of percentages.</p>
+
+<h2 id="s6-2">6.2 Library &amp; Labs</h2>
+<figure><img src="img/15-rooms-now.jpg" alt="Rooms now"><figcaption>Library &amp; Labs › Rooms now</figcaption></figure>
+<ul>
+  <li><b>Rooms now</b>: how many students are in each tracked room, entries today and refused taps. Each tap at a room reader switches the student between <i>in</i> and <i>out</i>.</li>
+  <li><b>Room taps</b>: every tap with room, student, direction, result and the lesson it counted for. Filter by <b>Result</b>.</li>
+  <li><b>Lab access</b>: who may enter each laboratory.</li>
+  <li><b>Library loans</b>: books and other items on loan.</li>
+</ul>
+
+<h3>Laboratory access</h3>
+<p>A laboratory reader admits only students and staff with a current authorization. Others are refused, and a <b>lab denied</b> alert is raised.</p>
+<figure><img src="img/16-lab-access.jpg" alt="Lab access"><figcaption>Lab access authorizations</figcaption></figure>
+<ol class="steps">
+  <li>Under <b>Grant lab access</b>, choose the <b>Lab</b>.</li>
+  <li>In <b>For</b>, choose whether the authorization is for a whole class or for one person, then choose the <b>Class</b> or person.</li>
+  <li>Optionally set <b>Until</b> (leave empty for no end date) and a <b>Note</b>, then select <b>Grant</b>.</li>
+</ol>
+<p>Select <b>End</b> to withdraw an authorization.</p>
+
+<h3>Library loans</h3>
+<figure><img src="img/17-library.jpg" alt="Library loans"><figcaption>Library loans</figcaption></figure>
+<ol class="steps">
+  <li>Under <b>Lend an item</b>, scan the student's card into <b>Scan student card</b>, or find the student by name.</li>
+  <li>Enter the <b>Item code</b> and <b>Title</b>. <b>Due</b> is set 14 days ahead; change it if needed.</li>
+  <li>Select <b>Lend</b>.</li>
+</ol>
+<p>When the item comes back, select <b>Return</b> in its row. Use <b>Show</b> to list <i>open</i>, <i>overdue</i>, <i>returned</i> or <i>all</i> loans. Overdue loans are highlighted.</p>
+<div class="callout note"><b>Note</b> Time in the library is not counted as attendance. Library door taps appear under <b>Room taps</b>.</div>
+
+<h2 id="s6-3">6.3 Transport</h2>
+<p>Each bus has a card reader. The first tap of a trip records boarding and the next records getting off. <b>No child is ever refused boarding.</b> Problems, such as a student on the wrong bus or an expired card, are flagged for staff instead.</p>
+<figure><img src="img/18-transport.jpg" alt="Transport buses"><figcaption>Transport › Buses</figcaption></figure>
+<ul>
+  <li><b>Buses</b>: each bus with plate, route, driver, assigned riders (of capacity), students on board now and reader status. Select a bus to see its riders.</li>
+  <li><b>Boarding log</b>: every tap with time, bus, student, <i>board</i> or <i>alight</i>, trip (morning or afternoon) and result. A note such as <i>not assigned to bus</i> explains a flag.</li>
+  <li><b>Drivers &amp; routes</b>: add drivers (<b>Name</b>, <b>Phone</b>, <b>Licence</b>) and routes (<b>Code</b>, <b>Name</b>, <b>Stops</b> separated by commas).</li>
+</ul>
+<figure><img src="img/19-boarding-log.jpg" alt="Boarding log"><figcaption>Transport › Boarding log</figcaption></figure>
+<p><b>Assigning a student to a bus.</b> On <b>Buses</b>, select the bus, find the student, optionally choose their <b>Stop</b>, and select <b>Assign</b>. <b>Remove</b> takes a student off the bus. Parents with the bus permission see the bus, route, stop and driver in the portal, and are told when their child boards and gets off.</p>
+
+<h2 id="s6-4">6.4 Announcements</h2>
+<figure><img src="img/29-announcements.jpg" alt="Announcements"><figcaption>Announcements</figcaption></figure>
+<ol class="steps">
+  <li>Under <b>New announcement</b>, type a <b>Title</b> and <b>Message</b>.</li>
+  <li>Choose the <b>Audience</b>: <i>Everyone</i>, <i>Parents</i> or <i>Staff</i>.</li>
+  <li>Optionally set <b>Show until</b>, after which it is hidden automatically.</li>
+  <li>Select <b>Publish</b>.</li>
+</ol>
+<p>Announcements for parents appear in the parent portal straight away. Use the delete icon to withdraw one. Only roles with the announcements permission (by default administrators and the school director) can publish.</p>
+
+<!-- ============================ 7 Security and safety ============================ -->
+<h1 class="chapter" id="ch7"><span class="num">7</span>Security and safety</h1>
+
+<h2 id="s7-1">7.1 The Security page</h2>
+<figure><img src="img/20-security.jpg" alt="Security alerts"><figcaption>Security › Alerts</figcaption></figure>
+<p>The tiles show open alerts, cards refused today, unmatched passages (possible tailgating or forced entry) and the most frequent alert today.</p>
+<h3>Alerts</h3>
+<ul>
+  <li><b>Open only</b> hides alerts that have been dealt with. <b>Type</b> filters by kind.</li>
+  <li>Severity is <span class="chip">info</span>, <span class="chip warn">warning</span> or <span class="chip bad">critical</span>.</li>
+  <li><b>Acknowledge</b> records that you have dealt with an alert, with your name and the time. <b>Acknowledge all shown</b> does this for the whole filtered list; use it with care.</li>
+  <li><b>Incident</b> opens an incident from the alert when it needs follow-up.</li>
+</ul>
+<h3>Denied access</h3>
+<figure><img src="img/21-denied.jpg" alt="Denied access"><figcaption>Security › Denied access</figcaption></figure>
+<p>Every refused card tap with gate, lane, direction, reason, card or student, and whether the controller was online or decided offline. The reasons are explained in Appendix A.</p>
+<h3>Incidents</h3>
+<p>Use incidents for anything that needs investigation and a record. Select <b>New incident</b> (or <b>Incident</b> on an alert), enter a <b>Title</b>, <b>Description</b> and <b>Severity</b> (<i>low</i>, <i>medium</i> or <i>high</i>) and select <b>Open incident</b>. Move it on with <b>Investigate</b> and finish with <b>Close</b>.</p>
+
+<h2 id="s7-2">7.2 Responding to alerts</h2>
+<table class="grid">
+  <thead><tr><th style="width:24%">Alert</th><th style="width:36%">What it usually means</th><th>What to do</th></tr></thead>
+  <tr><td>Lost card used <span class="chip bad">critical</span></td><td>A card reported lost was presented at a gate.</td><td>Go to the gate now. Find who holds the card; recover it. Record an incident.</td></tr>
+  <tr><td>Blocked or revoked card</td><td>A stopped card was presented.</td><td>Check the person's identity; direct the student to the office.</td></tr>
+  <tr><td>Unknown card</td><td>A card not registered in the system: a visitor's or another organisation's card, or a copy.</td><td>Check at the gate. Repeated unknown cards may be an attempt to clone cards.</td></tr>
+  <tr><td>Anti-passback</td><td>A card tried to enter twice without leaving (possibly passed back over the barrier to someone else).</td><td>Check the lane; speak to the student.</td></tr>
+  <tr><td>Passage unmatched</td><td>Someone walked through without a granted tap: tailgating, a forced barrier or a counter fault.</td><td>Check the lane camera or the lane itself. If staff let someone through on purpose, record a manual override (section 7.3).</td></tr>
+  <tr><td>Crowd warning / critical</td><td>A gate is above its busy or congested threshold.</td><td>Follow the recommendation on <b>Crowd &amp; Gates</b>; send staff to direct students.</td></tr>
+  <tr><td>Device offline</td><td>A reader, controller or counter has not been in contact for 30 seconds.</td><td>Check power and network. The alert closes itself when the device returns. Controllers keep working offline.</td></tr>
+  <tr><td>Offline policy mismatch</td><td>While offline, a controller let in a card the server would have refused (for example one blocked minutes earlier).</td><td>Review the event; check the controller syncs its card list.</td></tr>
+  <tr><td>Lab denied</td><td>A student without authorization tapped at a laboratory.</td><td>Check whether access should be granted (section 6.2).</td></tr>
+  <tr><td>Transport flags</td><td>Wrong bus, expired, blocked, lost or unknown card on a bus.</td><td>Contact the driver or transport office; update the rider list.</td></tr>
+  <tr><td>AI traffic anomaly</td><td>Traffic was far from the usual pattern.</td><td>Check whether there was a known reason (event, weather, fault).</td></tr>
+  <tr><td>Backup failed</td><td>The scheduled backup did not complete.</td><td>Tell the IT administrator the same day.</td></tr>
+</table>
+<p>A full list of alert types is in Appendix B.</p>
+
+<h2 id="s7-3">7.3 Devices &amp; Gates</h2>
+<figure><img src="img/22-devices.jpg" alt="Devices and gates"><figcaption>Devices &amp; Gates</figcaption></figure>
+<p>The <b>Gates</b> table shows each gate's entry hours, anti-passback mode, lanes, capacity and devices online. The <b>Devices</b> table shows every device with status, last contact, last sync, events received and duplicates ignored. A device is marked offline after 30 seconds without contact.</p>
+<h3>Gate settings</h3>
+<p>Select <b>Edit</b> on a gate (devices permission required):</p>
+<ul>
+  <li><b>Entry allowed at any time</b>, or <b>Entry opens</b> and <b>Entry closes</b>: outside these hours entry is refused. Exits are always allowed.</li>
+  <li><b>Anti-passback</b>: <i>off</i>; <i>soft</i> (a second entry without leaving is allowed but raises a warning); or <i>hard</i> (a second entry is refused). Exits are never refused.</li>
+  <li><b>Lane capacity (people per minute)</b>: used for gate load percentages and congestion warnings.</li>
+  <li><b>Gate enabled for entry</b>: switch off to refuse all entry at this gate, for example during building work.</li>
+</ul>
+<h3>Recording a manual override</h3>
+<p>When staff let someone through by hand, for example a student whose card failed, record it so it is not reported as tailgating.</p>
+<figure><img src="img/23-override.jpg" class="w80" alt="Manual override"><figcaption>Record manual override</figcaption></figure>
+<ol class="steps">
+  <li>Select <b>Record manual override</b>.</li>
+  <li>Choose the <b>Gate</b>, <b>Lane</b> and <b>Direction</b>, and type the <b>Reason</b> (for example the student's name and why).</li>
+  <li>Select <b>Record</b>.</li>
+</ol>
+<div class="callout note"><b>Note</b> Recording an override does not send any command to the gate. It only records what staff did. Only roles with gate-control permission can record overrides.</div>
+
+<h2 id="s7-4">7.4 Emergency accountability</h2>
+<div class="callout important"><b>Important</b> Fire alarms and gate release work independently of this system. Follow your school's emergency plan first. This page supports headcounts only, and shows the last confirmed gate movement of each student. That does not prove a student is safe or has left the building. <b>Confirm every student in person.</b></div>
+<figure><img src="img/25-declare.jpg" class="w80" alt="Declare emergency"><figcaption>Declaring an emergency or drill</figcaption></figure>
+<ol class="steps">
+  <li>Open <b>Emergency</b> and select <b>Declare emergency</b>.</li>
+  <li>Choose the <b>Type</b>: <i>fire</i>, <i>lockdown</i>, <i>evacuation</i>, <i>medical</i>, <i>weather</i>, <i>drill</i> or <i>other</i>, add a <b>Description</b>, and select <b>Declare</b>. Every signed-in staff member is alerted. Only one emergency can be open at a time.</li>
+  <li>At your assembly point, set <b>My assembly point</b> so your marks show where students were found.</li>
+  <li>Work through the roster. <b>Show</b> lists students <i>on campus, not accounted</i>, <i>reported missing</i>, <i>accounted</i> or <i>all active students</i>. For each student select <b>Accounted</b>, <b>Missing</b> or <b>Absent today</b>. The counters at the top update live for everyone.</li>
+  <li>When the emergency or drill is over, select <b>Close emergency</b>.</li>
+</ol>
+<p>Past emergencies and drills are listed at the bottom of the page with their counts. The <b>Emergencies and drills</b> report gives a printable record.</p>
+<figure><img src="img/24-emergency.jpg" alt="Emergency page"><figcaption>The Emergency page when no emergency is open</figcaption></figure>
+
+<!-- ============================ 8 Reports ============================ -->
+<h1 class="chapter" id="ch8"><span class="num">8</span>Reports, forecasts and audit</h1>
+
+<h2 id="s8-1">8.1 Reports</h2>
+<figure><img src="img/27-report-options.jpg" alt="Reports"><figcaption>Reports: choose a report, set its options, then preview or download</figcaption></figure>
+<ol class="steps">
+  <li>Open <b>Reports</b> and choose a report from the list on the left. You only see reports your role may read.</li>
+  <li>Set the options: a <b>Date</b>, a <b>Month</b> or a date range (at most one year), and where offered a <b>Class</b> or student.</li>
+  <li>Select <b>Preview</b> to see it on screen, or <b>PDF</b>, <b>Excel</b> or <b>CSV</b> to download it.</li>
+</ol>
+<p>Reports are produced from live data when you ask for them. Every report you generate is recorded in the audit log.</p>
+<table class="grid compact">
+  <thead><tr><th style="width:27%">Report</th><th style="width:15%">Options</th><th>Contents</th></tr></thead>
+  <tr><td>Student registration</td><td>Class</td><td>Students with class, status, guardians and card.</td></tr>
+  <tr><td>RFID cards</td><td>None</td><td>All cards with status, expiry and assigned student.</td></tr>
+  <tr><td>Daily attendance</td><td>Date, class</td><td>Each student's status, first entry and last exit for a day.</td></tr>
+  <tr><td>Monthly attendance</td><td>Month, class</td><td>Present, late, excused and absent days and percentage.</td></tr>
+  <tr><td>Late arrivals</td><td>Range, class</td><td>Every late arrival with time.</td></tr>
+  <tr><td>Absences</td><td>Range, class</td><td>Every absence and excused absence.</td></tr>
+  <tr><td>Classroom attendance</td><td>Range, class</td><td>Lesson-by-lesson marks and percentages.</td></tr>
+  <tr><td>Access events</td><td>Range, student</td><td>Gate decisions with reasons and passage confirmation.</td></tr>
+  <tr><td>Gate traffic</td><td>Range</td><td>Entries and exits per gate over time.</td></tr>
+  <tr><td>Campus occupancy</td><td>Range</td><td>Occupancy over time from counters and RFID.</td></tr>
+  <tr><td>Congestion</td><td>Range</td><td>Periods each gate was busy or congested.</td></tr>
+  <tr><td>Security incidents and alerts</td><td>Range</td><td>Alerts and incidents with acknowledgement and outcome.</td></tr>
+  <tr><td>Device health</td><td>Range</td><td>Device availability, offline periods and sync statistics.</td></tr>
+  <tr><td>Emergencies and drills</td><td>Range</td><td>Each emergency or drill with headcount results.</td></tr>
+  <tr><td>AI forecast vs actual</td><td>Date</td><td>Forecast arrivals against what happened.</td></tr>
+  <tr><td>Transportation</td><td>Range</td><td>Boarding and alighting per bus and trip, with flags.</td></tr>
+  <tr><td>Library usage</td><td>Range</td><td>Library visits and loans.</td></tr>
+</table>
+<div class="callout important"><b>Important</b> Downloaded reports contain personal data about children. Store them only on school systems, share them only with people who need them, and delete them when no longer needed.</div>
+
+<h2 id="s8-2">8.2 AI forecasting</h2>
+<p>The forecasting models learn arrival patterns from the people counters (counts only, no personal data). Their forecasts help staff plan gate staffing. They never change gate decisions.</p>
+<figure><img src="img/28-ai.jpg" class="tall" alt="AI forecasting"><figcaption>AI Forecasting</figcaption></figure>
+<ul>
+  <li><b>Campus entries forecast</b>: expected arrivals per 15 minutes for the <b>Forecast date</b>, with the usual range from past weeks and, for today, the actual count.</li>
+  <li><b>Congestion forecast</b>: expected inbound load against the gates' combined capacity. Bars turn orange or red where congestion is expected, with advice underneath.</li>
+  <li><b>Model registry</b>: the trained models, their accuracy (<i>hold-out error</i>: the average error on data the model did not learn from, compared with the simple baseline) and their approval and deployment status.</li>
+  <li><b>Traffic anomalies (last 14 days)</b>: periods when traffic was far from normal. <b>Scan now</b> runs a fresh check; scans also run every hour.</li>
+</ul>
+<h3>Training and deploying a model</h3>
+<p>Users with the AI management permission (by default administrators, security managers and IT administrators) can do this.</p>
+<ol class="steps">
+  <li>Choose an algorithm (<i>auto</i> tries several and keeps the best) and select <b>Train new model</b>.</li>
+  <li>Check the new model's hold-out error. It should be lower than the baseline.</li>
+  <li>Select <b>Approve</b>. A model that has not been evaluated cannot be approved.</li>
+  <li>Select <b>Deploy</b>. Only approved models can be deployed. The forecast for each day is produced at midnight with the active model.</li>
+  <li>If the new model performs worse in practice, select <b>Roll back</b> to return to the previous one.</li>
+</ol>
+<p>If the AI engine is unavailable, the page says so and forecasts use the built-in seasonal average instead.</p>
+
+<h2 id="s8-3">8.3 Audit log</h2>
+<figure><img src="img/30-audit.jpg" alt="Audit log"><figcaption>Audit Log</figcaption></figure>
+<p>The audit log records who did what and when: sign-ins and failed sign-ins, changes to students, cards and attendance (with reasons), viewing of movement histories, report generation and exports, overrides, imports, settings changes, user changes, backups and restores. Filter by <b>Action</b> and choose how many <b>Rows</b> to show. The audit log cannot be edited from the system.</p>
+
+<!-- ============================ 9 Administration ============================ -->
+<h1 class="chapter" id="ch9"><span class="num">9</span>Administration</h1>
+
+<h2 id="s9-1">9.1 School rules (settings)</h2>
+<p>In <b>Settings &amp; Account</b>, the <b>School rules</b> card holds the settings below. Change a value and select <b>Save</b>; the old and new values are recorded in the audit log. Only roles with the settings permission can change them.</p>
+<table class="grid compact">
+  <thead><tr><th style="width:30%">Setting</th><th style="width:12%">Default</th><th>Effect</th></tr></thead>
+  <tr><td>school start time</td><td>08:00</td><td>Start of the school day.</td></tr>
+  <tr><td>late after time</td><td>08:15</td><td>Arrivals after this time are marked late.</td></tr>
+  <tr><td>dismissal time</td><td>15:00</td><td>Exits before this time count as early departures.</td></tr>
+  <tr><td>school days</td><td>1,2,3,4,5</td><td>School days of the week: 0 = Sunday … 6 = Saturday.</td></tr>
+  <tr><td>congestion warn pct</td><td>70</td><td>Gate load (% of capacity) that marks a gate busy and raises a crowd warning.</td></tr>
+  <tr><td>congestion crit pct</td><td>90</td><td>Gate load that marks a gate congested and raises a critical crowd alert.</td></tr>
+  <tr><td>crowd window minutes</td><td>5</td><td>Period used to work out gate flow rates.</td></tr>
+  <tr><td>campus capacity</td><td>6000</td><td>Maximum safe occupancy of the main campus.</td></tr>
+  <tr><td>classroom late minutes</td><td>10</td><td>Minutes after a lesson starts before a classroom tap counts as late.</td></tr>
+  <tr><td>parent notifications</td><td>on</td><td>Send guardians arrival, departure and bus notifications.</td></tr>
+  <tr><td>backup interval minutes</td><td>15</td><td>Minutes between automatic backups (0 turns them off; not recommended).</td></tr>
+  <tr><td>backup keep</td><td>96</td><td>Number of automatic backups kept (96 × 15 minutes = 24 hours).</td></tr>
+  <tr><td>retention days events</td><td>0</td><td>Delete raw gate, room and bus events older than this many days (0 = keep for ever; values below 30 are ignored). Attendance records are never deleted by this.</td></tr>
+</table>
+
+<h2 id="s9-2">9.2 Users and roles</h2>
+<figure><img src="img/37-add-user.jpg" class="w80" alt="Add user"><figcaption>Adding a user</figcaption></figure>
+<p>The <b>Users</b> card in <b>Settings &amp; Account</b> is visible to user managers (system and IT administrators).</p>
+<ul>
+  <li><b>Add user</b>: enter a <b>Username</b>, <b>Full name</b> and an <b>Initial password</b> of at least 10 characters, tick one or more roles and select <b>Save</b>. Give the password to the user in person and ask them to change it at once (section 2.5).</li>
+  <li><b>Roles</b>: change a user's roles. Give each person only the roles they need.</li>
+  <li><b>Disable</b>: stops the account and signs the user out everywhere, for example when someone leaves. <b>Enable</b> restores it. You cannot disable your own account.</li>
+  <li><b>Unlock</b>: appears when an account is locked after failed sign-ins.</li>
+  <li><b>Reset 2FA</b>: appears for users with two-factor sign-in on (marked <span class="chip ok">2FA</span>). Use it when a user has lost the phone that makes their codes. You must type a reason. The user is signed out everywhere, signs in with their password alone, and should set up two-factor sign-in again straight away. You cannot reset your own; turn it off in your own settings instead.</li>
+</ul>
+<div class="callout important"><b>Important</b> Before resetting two-factor sign-in or unlocking an account, confirm the person's identity in person or by a call to a known number. These requests are a common way for attackers to take over accounts.</div>
+<p>Parent accounts are created from the guardian list instead (section 9.6).</p>
+
+<h2 id="s9-3">9.3 Backups and restore</h2>
+<figure><img src="img/31-backups.jpg" alt="Backups"><figcaption>System › Backups</figcaption></figure>
+<p>The system backs up the whole database automatically every 15 minutes and keeps the last 96 backups. Backups are compressed and encrypted; they can only be restored with the school's backup key, which the IT administrator keeps safe. The line above the list shows the backup folder and when the last good backup was made.</p>
+<ul>
+  <li><b>Back up now</b>: makes a backup immediately, for example before a large import.</li>
+  <li><b>Verify</b>: decrypts the backup and checks it is complete, without changing anything. Verify a backup regularly.</li>
+  <li><b>Restore…</b>: replaces <b>all</b> current data with the backup.</li>
+</ul>
+<figure><img src="img/32-restore.jpg" class="w80" alt="Restore dialog"><figcaption>Restoring requires a reason and typing RESTORE</figcaption></figure>
+<ol class="steps">
+  <li>Make a fresh backup with <b>Back up now</b>, so you can undo the restore if needed.</li>
+  <li>Select <b>Restore…</b> on the backup you want.</li>
+  <li>Read the warning. Everything recorded after that backup (taps, attendance and changes) will be lost.</li>
+  <li>Type the <b>Reason</b>, type <span class="kbd">RESTORE</span> in the confirmation box and select <b>Restore</b>.</li>
+</ol>
+<div class="callout important"><b>Important</b> Backups stored on the same server do not protect against fire, theft or disk failure. Your IT administrator should copy the backup folder to another location regularly.</div>
+
+<h2 id="s9-4">9.4 Importing and exporting data</h2>
+<figure><img src="img/33-import.jpg" alt="Import and export"><figcaption>System › Import / export</figcaption></figure>
+<p><b>Importing students from a CSV file:</b></p>
+<ol class="steps">
+  <li>Select <b>Download template</b> and fill it in, one student per row. The columns are: <code>admission_no</code>, <code>first_name</code>, <code>last_name</code>, <code>date_of_birth</code> (YYYY-MM-DD), <code>gender</code>, <code>class</code>, <code>guardian_name</code>, <code>guardian_phone</code>, <code>guardian_email</code> and <code>relationship</code>.</li>
+  <li>Select <b>Choose file</b>, then <b>Check file</b>. The system lists any errors with their row numbers. Nothing is saved yet.</li>
+  <li>Correct the errors and check again until the file is clean.</li>
+  <li>Select <b>Import students</b>. If any row has an error, nothing at all is imported, so a file is never half-loaded.</li>
+</ol>
+<p><b>Exporting.</b> Under <b>Export (CSV)</b>, download <b>Students</b>, <b>Guardians and contacts</b>, <b>RFID cards</b> or <b>Devices</b>. Exports contain personal data and are recorded in the audit log. Store them securely.</p>
+
+<h2 id="s9-5">9.5 Device registry</h2>
+<figure><img src="img/34-registry.jpg" alt="Device registry"><figcaption>System › Device registry</figcaption></figure>
+<p>Every reader, controller and counter must be registered before the server accepts its data. Each device signs its messages with its own secret.</p>
+<ol class="steps">
+  <li>Under <b>Register a device</b>, enter the <b>Device code</b> (as configured in the device) and <b>Type</b> (<i>controller</i>, <i>reader</i>, <i>counter</i>, <i>room_reader</i>, <i>bus_reader</i>, <i>camera</i> or <i>gateway</i>).</li>
+  <li>Choose where it is: for gate devices the <b>Gate</b>, <b>Lane</b> and <b>Direction</b> (<i>in</i>, <i>out</i> or <i>both</i>); for room readers the <b>Room</b>; for bus readers the <b>Bus</b>.</li>
+  <li>Select <b>Register</b>. The device secret is shown <b>once</b>. Enter it into the device's configuration (or hand it to the installer securely), then select <b>I have stored it</b>.</li>
+</ol>
+<p><b>New secret</b> creates a new secret and the old one stops working immediately; use it if a secret may have leaked or a device is replaced. <b>Disable</b> stops the server accepting anything from the device.</p>
+
+<h2 id="s9-6">9.6 Parent portal accounts</h2>
+<figure><img src="img/35-guardians.jpg" alt="Guardian accounts"><figcaption>System › Guardian accounts</figcaption></figure>
+<ol class="steps">
+  <li>Search for the guardian by name, phone, e-mail or child, and select them.</li>
+  <li>Select <b>Create account</b>, enter a <b>Username</b> and a <b>Temporary password</b> (at least 10 characters), and confirm.</li>
+  <li>For each child, choose what this guardian may see and receive: attendance, arrivals and departures, bus information, notifications, and whether they are an emergency contact.</li>
+  <li>Give the username and temporary password to the guardian privately and ask them to change the password when they first sign in.</li>
+</ol>
+<div class="callout important"><b>Important</b> Check custody arrangements before giving a guardian access. Where a court order or school decision limits what a guardian may know, switch off the matching permissions. A guardian only ever sees children they are linked to.</div>
+
+<!-- ============================ 10 Parent portal ============================ -->
+<h1 class="chapter" id="ch10"><span class="num">10</span>Parent portal</h1>
+<p class="lead">This chapter is for parents and guardians.</p>
+
+<h2 id="s10-1">10.1 Signing in</h2>
+<p>The school gives you a username and a temporary password, and the address of the portal. The portal works on any phone, tablet or computer connected to the school network (or through remote access, if your school provides it).</p>
+<ol class="steps">
+  <li>Open the address and sign in with your username and password.</li>
+  <li>Open <b>Settings &amp; Account</b> and change your password to one only you know (at least 10 characters).</li>
+  <li>We recommend you also turn on two-factor sign-in (section 2.3).</li>
+</ol>
+
+<h2 id="s10-2">10.2 Your children</h2>
+<figure><img src="img/38-portal.jpg" class="tall" alt="Parent portal"><figcaption>My Children</figcaption></figure>
+<p>Each of your children has a card at the top showing today's status, for example <span class="chip warn">late</span> or <span class="chip ok">present</span>, with arrival and departure times. Select a child to see their records:</p>
+<ul>
+  <li><b>Attendance</b>: a summary of the last 60 days and each day's status, arrival and departure. <i>(early)</i> marks a departure before the end of the school day.</li>
+  <li><b>Arrivals &amp; departures</b>: each time your child came in or left, and through which gate.</li>
+  <li><b>Bus</b>: your child's bus, route, stop and driver, and each time they got on or off.</li>
+</ul>
+<figure><img src="img/39-portal-bus.jpg" class="tall" alt="Bus tab"><figcaption>The Bus tab, notifications and school announcements</figcaption></figure>
+<p>The school decides what each guardian can see. If a tab is missing or shows no data, the school may not have enabled it for you, or your child may not use that service.</p>
+
+<h2 id="s10-3">10.3 Notifications and announcements</h2>
+<p><b>Notifications</b> tell you when your child arrives at school, leaves, and gets on or off the bus. The number shows how many are unread; <b>Mark all read</b> clears it. If your school has connected an SMS or e-mail service, you may also receive them by text or e-mail.</p>
+<p><b>School announcements</b> shows news from the school, such as drills and events.</p>
+
+<h2 id="s10-4">10.4 Your privacy</h2>
+<ul>
+  <li>You only ever see your own children, and only what the school has allowed.</li>
+  <li>Information comes from the school's card readers. A missed tap or a fault can occasionally cause a wrong entry. If something looks wrong, contact the school office; staff can correct attendance, and every correction is recorded.</li>
+  <li>Do not share your password. Sign out on shared devices.</li>
+</ul>
+
+<!-- ============================ 11 Procedures ============================ -->
+<h1 class="chapter" id="ch11"><span class="num">11</span>Common procedures</h1>
+<p>Short checklists for situations that come up often. Each refers to the section with full details.</p>
+
+<h2 id="s11-1">11.1 Morning arrival</h2>
+<ol class="steps">
+  <li>Before the gates open, check the <b>Dashboard</b>: <b>Devices online</b> should show all devices, and <b>Open alerts</b> should have no critical alerts.</li>
+  <li>Keep <b>Crowd &amp; Gates</b> open during arrival. When a gate turns <span class="chip warn">busy</span> or <span class="chip bad">congested</span>, follow the recommendation and send staff to guide students.</li>
+  <li>Watch the <b>Security</b> page for lost-card and unmatched-passage alerts and respond (section 7.2).</li>
+  <li>After the late time, the office checks <b>Attendance › Daily</b> for students not yet arrived.</li>
+</ol>
+
+<h2 id="s11-2">11.2 A student has lost their card</h2>
+<ol class="steps">
+  <li>Find the student (<b>Students</b>) and open the record.</li>
+  <li>Select <b>Replace card</b>, choose a card from the inventory, set <b>Old card becomes</b> to <b>Lost</b>, type the reason and confirm (section 4.4).</li>
+  <li>Hand over the new card. It works immediately; the old card raises a critical alert if anyone uses it.</li>
+  <li>If the student needs to enter before a new card is ready, staff let them in and record a manual override (section 7.3).</li>
+</ol>
+
+<h2 id="s11-3">11.3 Enrolling a new student</h2>
+<ol class="steps">
+  <li><b>Students › Register student</b>; enter the details (section 4.3).</li>
+  <li><b>Add guardian</b> for each parent or guardian.</li>
+  <li><b>Issue card</b> from the inventory.</li>
+  <li>If the student uses the bus, assign them on <b>Transport</b> (section 6.3).</li>
+  <li>If a guardian wants the portal, create their account (section 9.6).</li>
+</ol>
+
+<h2 id="s11-4">11.4 End of the school day</h2>
+<ol class="steps">
+  <li>Check <b>Attendance › Daily</b>. Correct any record you know to be wrong, with a reason.</li>
+  <li>Select <b>Close day</b> to mark remaining students absent (section 5.3).</li>
+  <li>Acknowledge alerts you have dealt with on <b>Security</b>.</li>
+</ol>
+
+<h2 id="s11-5">11.5 Responding to a tailgating alert</h2>
+<ol class="steps">
+  <li>Note the gate, lane and time on the <b>passage unmatched</b> alert.</li>
+  <li>Check the lane (and camera, if any). Speak to the people involved.</li>
+  <li>If staff let the person through deliberately, record a manual override (section 7.3).</li>
+  <li>If it was a genuine breach, select <b>Incident</b> on the alert and record what happened.</li>
+  <li>Acknowledge the alert.</li>
+</ol>
+
+<h2 id="s11-6">11.6 A device is offline</h2>
+<ol class="steps">
+  <li>On <b>Devices &amp; Gates</b>, find the device and when it was last seen.</li>
+  <li>Check its power supply and network cable or Wi-Fi.</li>
+  <li>Gate controllers keep deciding from their stored card list while offline and upload their events afterwards. A counter that is offline cannot confirm passages, so attendance at that lane catches up only when it returns.</li>
+  <li>When the device comes back, the alert closes itself. If it does not return within a few minutes, call the IT administrator.</li>
+</ol>
+
+<h2 id="s11-7">11.7 Running an evacuation drill</h2>
+<ol class="steps">
+  <li>Publish an announcement in advance if parents should know (section 6.4).</li>
+  <li>When the drill starts, declare an emergency of type <b>drill</b> (section 7.4).</li>
+  <li>At each assembly point, staff set <b>My assembly point</b> and mark students as they are seen.</li>
+  <li>Close the emergency. Review the counts and the <b>Emergencies and drills</b> report afterwards.</li>
+</ol>
+
+<h2 id="s11-8">11.8 Preparing a new term</h2>
+<ol class="steps">
+  <li>Check the term dates and add all holidays on <b>Timetable &amp; Rooms › Holidays &amp; terms</b>.</li>
+  <li>Update the timetable and lab authorizations.</li>
+  <li>Import new students (section 9.4) and issue their cards.</li>
+  <li>Update class teachers' roles and bus rider lists.</li>
+  <li>Change the status of students who have left to <i>graduated</i>, <i>transferred</i> or <i>withdrawn</i>, and revoke their cards.</li>
+</ol>
+
+<h2 id="s11-9">11.9 Restoring after a serious problem</h2>
+<ol class="steps">
+  <li>Stop and decide with the IT administrator and school leadership whether a restore is really needed. A restore loses everything recorded after the backup.</li>
+  <li>Make a fresh backup first.</li>
+  <li>Restore the chosen backup (section 9.3).</li>
+  <li>Check the dashboard, a few student records and today's attendance. Re-enter any changes made after the backup time.</li>
+</ol>
+
+<!-- ============================ 12 Troubleshooting ============================ -->
+<h1 class="chapter" id="ch12"><span class="num">12</span>Troubleshooting and questions</h1>
+<table class="grid">
+  <thead><tr><th style="width:28%">Problem</th><th style="width:32%">Likely cause</th><th>What to do</th></tr></thead>
+  <tr><td>"Invalid username or password"</td><td>Typing error, Caps Lock, or an old password.</td><td>Type it carefully. After 5 failures the account locks for 15 minutes; ask a user manager to unlock it or reset the password.</td></tr>
+  <tr><td>"Enter the 6-digit code…" or "Wrong authenticator code"</td><td>Two-factor sign-in is on; the code expired or the phone's clock is wrong.</td><td>Use the code currently shown; set the phone's time to automatic. Lost phone: ask for a reset (section 9.2).</td></tr>
+  <tr><td>A page I need is not in the menu</td><td>Your role does not include it.</td><td>Ask your IT administrator for the right role.</td></tr>
+  <tr><td>The top bar shows <b>Offline</b></td><td>The live connection dropped (network or server restart).</td><td>Wait; it reconnects by itself. Reload the page if it stays offline.</td></tr>
+  <tr><td>"This page could not be loaded"</td><td>The system was updated while the page was open, or the network dropped.</td><td>Select <b>Reload</b>.</td></tr>
+  <tr><td>A student tapped in but shows as not arrived</td><td>The tap was not matched with a counted passage: they turned back, or the counter was offline.</td><td>Check <b>Movements</b> in the student record. Correct attendance with a reason if the student is in school.</td></tr>
+  <tr><td>A student's card is refused</td><td>Card blocked, lost, revoked, expired or not issued; student not active; gate closed or outside entry hours; anti-passback.</td><td>See the reason on <b>Security › Denied access</b> and Appendix A.</td></tr>
+  <tr><td>Many "unmatched passage" alerts at one lane</td><td>A counter needs adjusting, or staff are letting people through without recording overrides.</td><td>Ask the installer to check the counter; remind staff to record overrides.</td></tr>
+  <tr><td>"Not enough history for this weekday yet"</td><td>The forecast needs several weeks of counter data for that weekday.</td><td>It appears automatically once data has been collected.</td></tr>
+  <tr><td>"The Python AI engine is not reachable"</td><td>The AI engine is not installed or not running.</td><td>Forecasts continue with the seasonal average. Tell the IT administrator.</td></tr>
+  <tr><td>Close day says the date is a holiday or not a school day</td><td>The date is a holiday, weekend or non-school day.</td><td>Nothing to do: nobody is marked absent on those days. Check the holiday list if this is wrong.</td></tr>
+  <tr><td>Import says the file has errors</td><td>Missing columns, wrong date format, unknown class or duplicate admission number.</td><td>Fix the listed rows and select <b>Check file</b> again. Nothing is saved until the whole file is clean.</td></tr>
+  <tr><td>Backup shows <span class="chip bad">failed</span></td><td>Disk full, database unavailable or missing backup key.</td><td>Tell the IT administrator the same day.</td></tr>
+  <tr><td>A parent cannot see attendance or bus information</td><td>The permission is switched off for that child, or the guardian is not linked to the child.</td><td>Check <b>System › Guardian accounts</b> (section 9.6).</td></tr>
+  <tr><td>A parent gets no notifications</td><td>Notifications are switched off for that guardian or child, or school-wide (<b>parent notifications</b> setting).</td><td>Check the guardian's permissions and the setting (sections 9.1 and 9.6).</td></tr>
+</table>
+
+<!-- ============================ Appendices ============================ -->
+<h1 class="chapter appendix" id="appA"><span class="num">A</span>Access decision reasons</h1>
+<p>When a card is tapped at a gate, the result is one of the following. Card problems apply to both entry and exit; the other rules apply to entry only. <b>An exit is never refused because of time, gate settings or student status.</b></p>
+<table class="grid">
+  <thead><tr><th style="width:26%">Reason shown</th><th style="width:12%">Result</th><th>Meaning</th></tr></thead>
+  <tr><td>ok</td><td><span class="chip ok">granted</span></td><td>All checks passed.</td></tr>
+  <tr><td>ok anti passback warning</td><td><span class="chip ok">granted</span></td><td>Soft anti-passback: a second entry (or exit) in a row. Allowed, with a warning alert.</td></tr>
+  <tr><td>unknown card</td><td><span class="chip bad">denied</span></td><td>The card is not registered. Raises a security alert.</td></tr>
+  <tr><td>card not issued</td><td><span class="chip bad">denied</span></td><td>The card is still in the inventory.</td></tr>
+  <tr><td>card blocked</td><td><span class="chip bad">denied</span></td><td>The card is blocked. Raises a critical alert.</td></tr>
+  <tr><td>card lost</td><td><span class="chip bad">denied</span></td><td>The card was reported lost. Raises a critical alert.</td></tr>
+  <tr><td>card revoked</td><td><span class="chip bad">denied</span></td><td>The card has been withdrawn. Raises a security alert.</td></tr>
+  <tr><td>card expired</td><td><span class="chip bad">denied</span></td><td>The card's expiry date has passed.</td></tr>
+  <tr><td>no assignment</td><td><span class="chip bad">denied</span></td><td>The card is active but not linked to a student.</td></tr>
+  <tr><td>student inactive</td><td><span class="chip bad">denied</span></td><td>Entry only: the student is suspended, transferred, graduated or withdrawn.</td></tr>
+  <tr><td>gate disabled</td><td><span class="chip bad">denied</span></td><td>Entry only: the gate is switched off for entry.</td></tr>
+  <tr><td>outside schedule</td><td><span class="chip bad">denied</span></td><td>Entry only: outside the gate's entry hours.</td></tr>
+  <tr><td>anti passback</td><td><span class="chip bad">denied</span></td><td>Entry only, hard anti-passback: the student is already inside. Raises a security alert.</td></tr>
+</table>
+
+<h1 class="chapter appendix" id="appB"><span class="num">B</span>Alert types</h1>
+<table class="grid">
+  <thead><tr><th style="width:34%">Type (as shown)</th><th style="width:14%">Severity</th><th>Raised when</th></tr></thead>
+  <tr><td>access card lost</td><td>critical</td><td>A lost card is presented at a gate.</td></tr>
+  <tr><td>access card blocked</td><td>critical</td><td>A blocked card is presented.</td></tr>
+  <tr><td>access card revoked / unknown card</td><td>warning</td><td>A revoked or unregistered card is presented.</td></tr>
+  <tr><td>access anti passback</td><td>warning</td><td>Hard anti-passback refused a repeated entry.</td></tr>
+  <tr><td>access anti passback soft</td><td>info</td><td>Soft anti-passback allowed a repeated movement.</td></tr>
+  <tr><td>access offline policy mismatch</td><td>warning</td><td>An offline controller allowed a card the server would have refused.</td></tr>
+  <tr><td>passage unmatched</td><td>warning</td><td>A counted passage had no matching card grant (possible tailgating).</td></tr>
+  <tr><td>crowd warning / crowd critical</td><td>warning / critical</td><td>Gate load passed the warning or critical threshold.</td></tr>
+  <tr><td>device offline</td><td>critical (controllers) / warning</td><td>A device has not been in contact for 30 seconds. Closes itself when the device returns.</td></tr>
+  <tr><td>lab denied / room denied</td><td>warning (critical for a lost card)</td><td>An unauthorized, lost, blocked or unknown card at a laboratory or other room reader.</td></tr>
+  <tr><td>transport (wrong bus, card problems)</td><td>info / warning</td><td>A bus tap was flagged; lost and unknown cards are warnings.</td></tr>
+  <tr><td>ai traffic anomaly</td><td>info</td><td>Traffic was far from the expected pattern.</td></tr>
+  <tr><td>backup failed</td><td>critical</td><td>An automatic backup did not complete.</td></tr>
+</table>
+<p>Repeated identical alerts (for example the same card refused several times in a minute) are grouped, so staff are not flooded.</p>
+
+<h1 class="chapter appendix" id="appC"><span class="num">C</span>Permissions by role</h1>
+<p>A tick means the role has the permission. These are the defaults of the built-in roles; they are restored each time the server starts. A user with several roles has every permission of each of them.</p>
+<div id="perm-matrix"><!-- filled in by build.cjs from server/src/services/rbac.ts --></div>
+
+<h1 class="chapter appendix" id="appD"><span class="num">D</span>Glossary</h1>
+<table class="grid compact">
+  <thead><tr><th style="width:26%">Term</th><th>Meaning</th></tr></thead>
+  <tr><td>Access event</td><td>A card decision at a gate: granted or denied, with the reason.</td></tr>
+  <tr><td>Anti-passback</td><td>A rule that stops one card being used to enter twice without leaving in between.</td></tr>
+  <tr><td>Audit log</td><td>The permanent record of who did what and when.</td></tr>
+  <tr><td>Authenticator app</td><td>A phone app that makes the 6-digit codes for two-factor sign-in.</td></tr>
+  <tr><td>Confirmed movement</td><td>A granted card tap matched with a counted passage in the same direction within 10 seconds.</td></tr>
+  <tr><td>Controller</td><td>The device at a gate lane that receives card taps, asks the server for a decision (or decides offline) and drives the barrier.</td></tr>
+  <tr><td>Credential ID</td><td>The secure identifier written into a card when it is encoded; used by the gates instead of the card's serial number.</td></tr>
+  <tr><td>Lane capacity</td><td>How many people per minute a lane can safely let through; used for gate load.</td></tr>
+  <tr><td>Manual override</td><td>A record that staff let someone through a gate by hand.</td></tr>
+  <tr><td>Occupancy</td><td>How many people are on campus, from the people counters, cross-checked with confirmed student entries.</td></tr>
+  <tr><td>Passage event</td><td>A person counted walking through a lane by the overhead counter.</td></tr>
+  <tr><td>People counter</td><td>An overhead sensor that counts people passing through a lane in each direction.</td></tr>
+  <tr><td>Role</td><td>A set of permissions given to a user account.</td></tr>
+  <tr><td>Tailgating</td><td>Following someone through a gate without tapping a card.</td></tr>
+  <tr><td>Two-factor sign-in (2FA)</td><td>Signing in with a password and a code from your phone.</td></tr>
+</table>
+
+</body>
+</html>

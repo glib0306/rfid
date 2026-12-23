@@ -1,0 +1,61 @@
+{
+  "name": "smartcampus-rfid",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SmartCampus RFID - student movement, attendance, security and crowd control (local deployment)",
+  "scripts": {
+    "build:server": "tsc -p server/tsconfig.json --target ES2019",
+    "build:sim": "tsc -p simulator/tsconfig.json --target ES2019 --noEmit false --outDir simulator/dist",
+    "build:web": "vite build web",
+    "build": "npm run build:server && npm run build:sim && npm run build:web",
+    "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p simulator/tsconfig.json --noEmit && tsc -p web/tsconfig.json && tsc -p tests/tsconfig.json --noEmit",
+    "db:migrate": "npm run build:server && node -r dotenv/config -e \"import('./server/dist/migrate.js').then(function (m) { return m.runMigrations(); }).catch(function (e) { console.error(e); process.exit(1); })\"",
+    "db:seed": "npm run build:server && node -r dotenv/config server/dist/seed.js",
+    "start:server": "node -r dotenv/config server/dist/index.js",
+    "dev:server": "npm run build:server && npm run start:server",
+    "dev:web": "vite web",
+    "sim": "npm run build:sim && node -r dotenv/config simulator/dist/index.js",
+    "build:tests": "tsc -p tests/tsconfig.json",
+    "test:unit": "npm run build:tests && node tests/dist/tests/unit.test.js",
+    "test:integration": "npm run build:server && npm run build:tests && node -r dotenv/config tests/dist/tests/integration.js",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:load": "npm run build:server && npm run build:tests && node -r dotenv/config tests/dist/tests/load.js",
+    "docs:guide": "node docs/userguide/build.cjs"
+  },
+  "dependencies": {
+    "@emotion/react": "11.10.6",
+    "@emotion/styled": "11.10.6",
+    "@mui/icons-material": "5.11.16",
+    "@mui/material": "5.11.16",
+    "bcryptjs": "2.4.3",
+    "dotenv": "16.0.3",
+    "exceljs": "4.3.0",
+    "express": "4.18.2",
+    "express-rate-limit": "6.7.0",
+    "helmet": "4.6.0",
+    "jsonwebtoken": "9.0.0",
+    "mysql2": "2.3.3",
+    "qrcode-generator": "1.4.4",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "recharts": "2.5.0",
+    "ws": "8.13.0",
+    "zod": "3.21.4"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "2.4.2",
+    "@types/express": "4.17.17",
+    "@types/jsonwebtoken": "9.0.1",
+    "@types/node": "18.15.11",
+    "@types/react": "18.0.33",
+    "@types/react-dom": "18.0.11",
+    "@types/ws": "8.5.4",
+    "@vitejs/plugin-react": "1.3.2",
+    "typescript": "5.0.4",
+    "vite": "2.9.16"
+  },
+  "engines": {
+    "node": ">=12.22 <13",
+    "npm": ">=6.14"
+  }
+}

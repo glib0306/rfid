@@ -1,0 +1,7 @@
+{
+  "name": "smartcampus-rfid-tests",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Unit, integration and load tests. Compiled with tsc, run with plain Node (no test framework dependency)."
+}

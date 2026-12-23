@@ -1,0 +1,7 @@
+{
+  "name": "@smartcampus/server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "No dependencies here: everything is installed once in the root node_modules. Run scripts from the project root."
+}

@@ -1,0 +1,1869 @@
+# SMARTCAMPUS RFID
+# SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+
+**Document ID:** SCR-SRS-001  
+**Version:** 1.0  
+**Status:** Proposed Baseline  
+**Project:** SmartCampus RFID  
+**System Name:** Intelligent Student Movement, Attendance, Security and Crowd Control Management System  
+**Deployment:** Local Web Server  
+**Target Capacity:** 1,000–5,000 Students  
+**RFID Technology:** 13.56 MHz  
+**AI Strategy:** Traditional Analytics + Machine Learning  
+**Date:** December 15, 2026
+
+---
+
+# 1. INTRODUCTION
+
+## 1.1 Purpose
+
+This Software Requirements Specification defines the functional and non-functional requirements for SmartCampus RFID.
+
+The platform shall provide an integrated educational institution management system for student identification, RFID access control, attendance, student movement, crowd monitoring, security, transportation, parent communication and intelligent analytics.
+
+## 1.2 Scope
+
+The software shall operate on a local school server and local network.
+
+Core functionality shall not depend on internet access, cloud hosting or third-party SaaS services.
+
+The software shall support:
+
+- Student management.
+- Academic management.
+- RFID card management.
+- Entrance and exit management.
+- Attendance management.
+- Student rush control.
+- Crowd management.
+- Classroom management.
+- Library management.
+- Laboratory management.
+- Transportation management.
+- Parent portal.
+- Security management.
+- Emergency management.
+- AI and analytics.
+- Reports and dashboards.
+- System administration.
+- Device integration.
+
+## 1.3 Definitions
+
+| Term | Definition |
+|---|---|
+| RFID | Radio Frequency Identification |
+| HF RFID | High-Frequency RFID |
+| UID | Card identifier |
+| Access event | An access attempt and its authorization result |
+| Passage event | Confirmed physical movement through an access point |
+| Occupancy | Estimated number of people in a defined zone |
+| Crowd control | Monitoring and managing pedestrian traffic |
+| RBAC | Role-Based Access Control |
+| AI | Artificial Intelligence |
+| ML | Machine Learning |
+| LAN | Local Area Network |
+| API | Application Programming Interface |
+| HRS | Hardware Requirements Specification |
+| SRS | Software Requirements Specification |
+
+# 2. GENERAL SYSTEM DESCRIPTION
+
+## 2.1 Product perspective
+
+SmartCampus RFID shall be a modular web-based application integrated with physical RFID and access-control equipment.
+
+It shall consist of:
+
+1. Frontend web application.
+2. Backend application services.
+3. Database services.
+4. RFID integration gateway.
+5. Access control services.
+6. Attendance services.
+7. Crowd management services.
+8. AI services.
+9. Security services.
+10. Reporting services.
+11. Administration services.
+
+## 2.2 Operating environment
+
+| Component | Technology |
+|---|---|
+| Frontend | React |
+| Frontend language | TypeScript |
+| UI framework | Material-UI |
+| Backend | Node.js |
+| Backend framework | Express.js |
+| Communication | REST API |
+| Real-time updates | WebSocket |
+| Database | MySQL |
+| AI | Python |
+| ML | scikit-learn and compatible libraries |
+| Hardware gateway | Node.js / TypeScript |
+| Deployment | Local web server |
+| Client | Desktop and mobile web browsers |
+
+The exact versions shall be selected and locked before implementation.
+
+## 2.3 User classes
+
+- Super Administrator.
+- System Administrator.
+- School Director.
+- Security Manager.
+- Security Officer.
+- Teacher.
+- Class Teacher.
+- Attendance Officer.
+- Transport Manager.
+- Parent or Guardian.
+- Auditor.
+- IT Administrator.
+
+## 2.4 Design constraints
+
+1. Core functionality shall work offline.
+2. The system shall operate through a local network.
+3. The system shall use secure RFID credentials.
+4. Student records shall be protected.
+5. Physical passage and RFID authorization shall be recorded separately.
+6. Access decisions shall follow configured policies.
+7. Emergency operations shall not depend exclusively on software.
+8. AI shall provide recommendations rather than autonomous disciplinary decisions.
+9. The system shall support 1,000–5,000 students.
+10. The architecture shall support future expansion.
+
+# 3. FUNCTIONAL REQUIREMENTS
+
+## 3.1 Student Management Module
+
+**Module ID: SCM-001**
+
+### FR-STU-001
+The system shall register new students.
+
+### FR-STU-002
+The system shall assign a unique student admission number.
+
+### FR-STU-003
+The system shall maintain student personal information.
+
+### FR-STU-004
+The system shall support student photographs.
+
+### FR-STU-005
+The system shall support student academic assignments.
+
+### FR-STU-006
+The system shall maintain class, grade and section information.
+
+### FR-STU-007
+The system shall support student transfers.
+
+### FR-STU-008
+The system shall support graduation and withdrawal.
+
+### FR-STU-009
+The system shall maintain student status.
+
+### FR-STU-010
+The system shall maintain student historical records.
+
+## 3.2 Guardian Management Module
+
+**Module ID: SCM-002**
+
+### FR-GUA-001
+The system shall register parents and guardians.
+
+### FR-GUA-002
+The system shall associate guardians with students.
+
+### FR-GUA-003
+The system shall support multiple guardians per student.
+
+### FR-GUA-004
+The system shall configure guardian permissions.
+
+### FR-GUA-005
+The system shall support emergency contact information.
+
+### FR-GUA-006
+The system shall restrict guardian access to authorized student records.
+
+## 3.3 RFID Card Management Module
+
+**Module ID: SCM-003**
+
+### FR-RFID-001
+The system shall register RFID cards.
+
+### FR-RFID-002
+The system shall assign cards to students.
+
+### FR-RFID-003
+The system shall support 13.56 MHz RFID technology.
+
+### FR-RFID-004
+The system shall integrate with secure ISO/IEC 14443-compatible credentials.
+
+### FR-RFID-005
+The system shall support card activation.
+
+### FR-RFID-006
+The system shall support card deactivation.
+
+### FR-RFID-007
+The system shall support lost-card reporting.
+
+### FR-RFID-008
+The system shall support card replacement.
+
+### FR-RFID-009
+The system shall maintain card assignment history.
+
+### FR-RFID-010
+The system shall prevent duplicate active card assignments.
+
+### FR-RFID-011
+The system shall maintain card expiration information.
+
+### FR-RFID-012
+The system shall maintain card authentication history.
+
+## 3.4 Entrance and Exit Management Module
+
+**Module ID: SCM-004**
+
+### FR-ACC-001
+The system shall register campus entrances and exits.
+
+### FR-ACC-002
+The system shall associate RFID readers with gates.
+
+### FR-ACC-003
+The system shall validate student credentials.
+
+### FR-ACC-004
+The system shall verify student authorization.
+
+### FR-ACC-005
+The system shall support configurable access schedules.
+
+### FR-ACC-006
+The system shall support entry and exit directions.
+
+### FR-ACC-007
+The system shall record authorized access attempts.
+
+### FR-ACC-008
+The system shall record denied access attempts.
+
+### FR-ACC-009
+The system shall detect duplicate events.
+
+### FR-ACC-010
+The system shall support configurable anti-passback rules.
+
+### FR-ACC-011
+The system shall maintain access history.
+
+### FR-ACC-012
+The system shall support device communication failure detection.
+
+### FR-ACC-013
+The system shall support local access authorization policies.
+
+### FR-ACC-014
+The system shall record manual access overrides.
+
+## 3.5 Physical Passage Verification Module
+
+**Module ID: SCM-005**
+
+### FR-PAS-001
+The system shall receive physical passage events from counting sensors.
+
+### FR-PAS-002
+The system shall distinguish entry and exit directions.
+
+### FR-PAS-003
+The system shall associate passage events with appropriate access points.
+
+### FR-PAS-004
+The system shall correlate RFID authorization and physical passage events.
+
+### FR-PAS-005
+The system shall record unmatched passage events.
+
+### FR-PAS-006
+The system shall identify counting sensor failures.
+
+### FR-PAS-007
+The system shall prevent duplicate passage-event processing.
+
+### FR-PAS-008
+The system shall distinguish authorized access from confirmed physical passage.
+
+## 3.6 Student Rush and Crowd Management Module
+
+**Module ID: SCM-006**
+
+### FR-CROWD-001
+The system shall monitor traffic at registered gates.
+
+### FR-CROWD-002
+The system shall calculate estimated campus occupancy.
+
+### FR-CROWD-003
+The system shall calculate entry rates.
+
+### FR-CROWD-004
+The system shall calculate exit rates.
+
+### FR-CROWD-005
+The system shall calculate traffic statistics.
+
+### FR-CROWD-006
+The system shall detect configured congestion thresholds.
+
+### FR-CROWD-007
+The system shall generate congestion alerts.
+
+### FR-CROWD-008
+The system shall display gate traffic information.
+
+### FR-CROWD-009
+The system shall estimate queue waiting times when suitable measurements are available.
+
+### FR-CROWD-010
+The system shall maintain historical traffic records.
+
+### FR-CROWD-011
+The system shall support traffic forecasting.
+
+### FR-CROWD-012
+The system shall recommend alternative entrances where appropriate.
+
+### FR-CROWD-013
+The system shall support manual crowd-management decisions.
+
+### FR-CROWD-014
+The system shall display the confidence and source of occupancy measurements.
+
+## 3.7 Attendance Management Module
+
+**Module ID: SCM-007**
+
+### FR-ATT-001
+The system shall automatically record campus arrival events.
+
+### FR-ATT-002
+The system shall automatically record campus departure events.
+
+### FR-ATT-003
+The system shall support daily attendance.
+
+### FR-ATT-004
+The system shall support classroom attendance.
+
+### FR-ATT-005
+The system shall support subject-based attendance.
+
+### FR-ATT-006
+The system shall identify late arrivals.
+
+### FR-ATT-007
+The system shall identify early departures.
+
+### FR-ATT-008
+The system shall support absence records.
+
+### FR-ATT-009
+The system shall support excused absences.
+
+### FR-ATT-010
+The system shall support authorized attendance corrections.
+
+### FR-ATT-011
+The system shall calculate attendance percentages.
+
+### FR-ATT-012
+The system shall support daily, weekly and monthly reports.
+
+### FR-ATT-013
+The system shall distinguish campus attendance from classroom attendance.
+
+### FR-ATT-014
+The system shall maintain attendance correction history.
+
+## 3.8 Academic Management Module
+
+**Module ID: SCM-008**
+
+The system shall manage:
+
+- Academic years.
+- Terms and semesters.
+- Grades.
+- Classes.
+- Sections.
+- Subjects.
+- Teachers.
+- Class schedules.
+- Student enrollment.
+- Holidays.
+- School calendars.
+
+## 3.9 Classroom Management Module
+
+**Module ID: SCM-009**
+
+### FR-CLS-001
+The system shall register classrooms.
+
+### FR-CLS-002
+The system shall associate classrooms with buildings.
+
+### FR-CLS-003
+The system shall configure classroom schedules.
+
+### FR-CLS-004
+The system shall assign teachers.
+
+### FR-CLS-005
+The system shall assign students.
+
+### FR-CLS-006
+The system shall support classroom RFID attendance.
+
+### FR-CLS-007
+The system shall monitor configured classroom occupancy.
+
+## 3.10 Library Management Module
+
+**Module ID: SCM-010**
+
+The system shall support:
+
+- Library registration.
+- RFID access.
+- Library attendance.
+- Occupancy monitoring.
+- Access schedules.
+- Student borrowing integration.
+- Library usage reports.
+
+## 3.11 Laboratory Management Module
+
+**Module ID: SCM-011**
+
+The system shall support:
+
+- Laboratory registration.
+- Student authorization.
+- Teacher authorization.
+- Laboratory schedules.
+- RFID access.
+- Access history.
+- Occupancy monitoring.
+- Security alerts.
+
+## 3.12 Transportation Management Module
+
+**Module ID: SCM-012**
+
+The system shall support:
+
+- Bus registration.
+- Driver registration.
+- Route registration.
+- Student bus assignment.
+- RFID boarding.
+- RFID departure.
+- Bus attendance.
+- Transport reports.
+- Parent transport notifications.
+
+## 3.13 Parent Portal Module
+
+**Module ID: SCM-013**
+
+### FR-PAR-001
+The system shall provide authenticated parent accounts.
+
+### FR-PAR-002
+The system shall associate parent accounts with authorized students.
+
+### FR-PAR-003
+The system shall display student attendance.
+
+### FR-PAR-004
+The system shall display authorized arrival information.
+
+### FR-PAR-005
+The system shall display authorized departure information.
+
+### FR-PAR-006
+The system shall provide attendance notifications.
+
+### FR-PAR-007
+The system shall maintain notification history.
+
+### FR-PAR-008
+The system shall support local network access without internet connectivity.
+
+External SMS, email and messaging integrations shall be optional.
+
+## 3.14 Security Management Module
+
+**Module ID: SCM-014**
+
+The system shall:
+
+- Detect unauthorized card attempts.
+- Detect blocked-card usage.
+- Detect expired credentials.
+- Monitor device status.
+- Record security incidents.
+- Generate alerts.
+- Support incident investigations.
+- Maintain security reports.
+- Record administrative overrides.
+- Maintain an audit trail.
+
+## 3.15 Emergency Management Module
+
+**Module ID: SCM-015**
+
+The system shall:
+
+- Support emergency event registration.
+- Display emergency status.
+- Maintain assembly-point information.
+- Record emergency headcounts.
+- Display last confirmed student movement events.
+- Support authorized emergency reporting.
+- Generate missing-person reports.
+- Maintain emergency response history.
+
+The system shall not assume that an RFID event proves a student is physically safe or has completed evacuation.
+
+Emergency gate release and fire safety shall remain independent of normal application operations.
+
+## 3.16 Administration Module
+
+**Module ID: SCM-016**
+
+The system shall support:
+
+- User management.
+- Role management.
+- Permission management.
+- Department management.
+- System configuration.
+- Device registration.
+- Device monitoring.
+- Audit management.
+- Backup management.
+- Restore management.
+- Academic configuration.
+- Data import.
+- Data export.
+
+## 3.17 AI and Business Intelligence Module
+
+**Module ID: SCM-017**
+
+### FR-AI-001
+The system shall provide historical traffic analytics.
+
+### FR-AI-002
+The system shall support traffic prediction.
+
+### FR-AI-003
+The system shall support congestion forecasting.
+
+### FR-AI-004
+The system shall support waiting-time prediction where sufficient data exists.
+
+### FR-AI-005
+The system shall support anomaly detection.
+
+### FR-AI-006
+The system shall support attendance trend analysis.
+
+### FR-AI-007
+The system shall support gate utilization analysis.
+
+### FR-AI-008
+The system shall maintain AI model versions.
+
+### FR-AI-009
+The system shall record prediction results.
+
+### FR-AI-010
+The system shall evaluate model performance.
+
+### FR-AI-011
+The system shall support local model training.
+
+### FR-AI-012
+The system shall support local model inference.
+
+### FR-AI-013
+The system shall support model rollback.
+
+### FR-AI-014
+The system shall display prediction confidence or uncertainty.
+
+### FR-AI-015
+The system shall not independently impose student disciplinary decisions.
+
+## 3.18 Reporting Module
+
+**Module ID: SCM-018**
+
+The system shall generate:
+
+- Student registration reports.
+- RFID card reports.
+- Daily attendance reports.
+- Monthly attendance reports.
+- Late-arrival reports.
+- Absence reports.
+- Campus occupancy reports.
+- Gate traffic reports.
+- Congestion reports.
+- Security incident reports.
+- Device health reports.
+- Transportation reports.
+- Library reports.
+- Emergency reports.
+- AI forecasting reports.
+
+The system shall support PDF and Excel export.
+
+# 4. USER INTERFACE REQUIREMENTS
+
+## 4.1 General UI
+
+The system shall provide a responsive web interface.
+
+The interface shall include:
+
+- Main dashboard.
+- Navigation menu.
+- User profile.
+- Notifications.
+- Search.
+- Filtering.
+- Data tables.
+- Reports.
+- Configuration pages.
+- Error messages.
+- Confirmation dialogs.
+
+## 4.2 Administrator dashboard
+
+The dashboard shall display:
+
+- Total students.
+- Students present.
+- Students absent.
+- Students currently on campus.
+- Students who have departed.
+- Gate activity.
+- Occupancy.
+- Device status.
+- Security alerts.
+- Traffic predictions.
+
+## 4.3 Security dashboard
+
+The security dashboard shall display:
+
+- Gate status.
+- RFID access events.
+- Physical passage events.
+- Denied access attempts.
+- Device health.
+- Security incidents.
+- Emergency information.
+
+## 4.4 Crowd dashboard
+
+The crowd dashboard shall display:
+
+- Entry traffic.
+- Exit traffic.
+- Current occupancy.
+- Gate utilization.
+- Queue estimates.
+- Congestion classifications.
+- Traffic forecasts.
+
+## 4.5 Teacher dashboard
+
+The teacher dashboard shall display:
+
+- Assigned classes.
+- Student lists.
+- Classroom attendance.
+- Late students.
+- Absent students.
+- Attendance correction requests.
+
+## 4.6 Parent dashboard
+
+The parent dashboard shall display only authorized student information.
+
+It shall support:
+
+- Attendance.
+- Arrival information.
+- Departure information.
+- Transport information.
+- School announcements.
+- Notification history.
+
+# 5. SYSTEM ARCHITECTURE REQUIREMENTS
+
+## 5.1 Frontend
+
+The frontend shall use React, TypeScript and Material-UI.
+
+It shall communicate with backend services through authenticated REST APIs and WebSocket connections.
+
+## 5.2 Backend
+
+The backend shall use Node.js and Express.
+
+It shall implement:
+
+- Business logic.
+- Authentication.
+- Authorization.
+- Student services.
+- RFID services.
+- Access services.
+- Attendance services.
+- Crowd services.
+- Security services.
+- Reporting services.
+- Device integration.
+
+## 5.3 Database
+
+The database shall use MySQL.
+
+The database shall maintain:
+
+- Student information.
+- Guardian information.
+- Academic records.
+- RFID cards.
+- Card assignments.
+- Access events.
+- Physical passage events.
+- Attendance.
+- Occupancy.
+- Security incidents.
+- Users and permissions.
+- Audit records.
+- AI models and predictions.
+
+## 5.4 Hardware gateway
+
+The hardware gateway shall:
+
+- Communicate with RFID readers.
+- Communicate with controllers.
+- Receive sensor events.
+- Monitor device health.
+- Buffer events.
+- Synchronize events.
+- Handle duplicate events.
+- Report hardware failures.
+
+## 5.5 AI services
+
+AI services shall use Python.
+
+They shall support:
+
+- Dataset preparation.
+- Feature engineering.
+- Model training.
+- Model evaluation.
+- Model registration.
+- Local inference.
+- Prediction reporting.
+
+# 6. API REQUIREMENTS
+
+Base URL:
+
+/api/v1
+
+## 6.1 Authentication
+
+POST /auth/login  
+POST /auth/logout  
+POST /auth/refresh  
+GET /auth/me  
+POST /auth/change-password
+
+## 6.2 Students
+
+GET /students  
+POST /students  
+GET /students/:id  
+PUT /students/:id  
+GET /students/:id/attendance  
+GET /students/:id/movements
+
+## 6.3 RFID
+
+GET /rfid/cards  
+POST /rfid/cards  
+POST /rfid/cards/assign  
+POST /rfid/cards/revoke  
+POST /rfid/cards/block  
+GET /rfid/cards/:id/history
+
+## 6.4 Access control
+
+POST /access/authorize  
+POST /access/events  
+GET /access/events  
+GET /access/gates  
+GET /access/devices/status
+
+Privileged gate-control operations shall require additional authorization and audit logging.
+
+## 6.5 Attendance
+
+GET /attendance  
+POST /attendance  
+PUT /attendance/:id  
+GET /attendance/daily  
+GET /attendance/monthly  
+GET /attendance/absent  
+GET /attendance/late
+
+## 6.6 Crowd management
+
+GET /crowd/occupancy  
+GET /crowd/gates  
+GET /crowd/traffic  
+GET /crowd/congestion  
+GET /crowd/forecast  
+POST /crowd/sensor-events
+
+## 6.7 AI
+
+GET /ai/models  
+POST /ai/models/register  
+POST /ai/predict/traffic  
+POST /ai/predict/congestion  
+GET /ai/predictions  
+GET /ai/model-performance
+
+## 6.8 WebSocket
+
+Endpoint:
+
+/ws/v1
+
+Events:
+
+student.entry  
+student.exit  
+access.granted  
+access.denied  
+gate.status.changed  
+device.online  
+device.offline  
+occupancy.updated  
+crowd.warning  
+crowd.critical  
+attendance.updated  
+security.alert  
+emergency.declared  
+ai.forecast.updated
+
+All hardware event endpoints shall support authenticated device identities, event IDs, schema versions and idempotent processing.
+
+# 7. DATABASE REQUIREMENTS
+
+The database shall use the following principal tables:
+
+1. academic_years
+2. classes
+3. students
+4. student_enrollments
+5. guardians
+6. student_guardians
+7. rfid_cards
+8. card_assignments
+9. buildings
+10. zones
+11. gates
+12. devices
+13. access_events
+14. passage_events
+15. occupancy_snapshots
+16. attendance
+17. timetables
+18. rooms
+19. incidents
+20. alerts
+21. users
+22. roles
+23. permissions
+24. user_roles
+25. role_permissions
+26. audit_logs
+27. ai_models
+28. ai_predictions
+29. notifications
+30. emergency_events
+31. device_sync_checkpoints
+32. backup_history
+
+Database requirements:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Appropriate indexes.
+- Transactional processing.
+- Event deduplication.
+- Referential integrity.
+- Historical record preservation.
+- Scheduled backups.
+- Restore capability.
+- Data retention policies.
+
+# 8. SECURITY REQUIREMENTS
+
+## 8.1 Authentication
+
+- Secure password hashing.
+- Authenticated sessions.
+- Session expiration.
+- Login attempt protection.
+- Privileged-user MFA where supported.
+- Password reset procedures.
+
+## 8.2 Authorization
+
+The system shall implement RBAC.
+
+Users shall only access functions permitted by their assigned roles.
+
+## 8.3 RFID security
+
+- Secure credential authentication.
+- Protected cryptographic keys.
+- Card revocation.
+- Reader authentication.
+- Replay protection.
+- Device authentication.
+- Secure communication.
+
+## 8.4 Network security
+
+- Local network segmentation.
+- HTTPS.
+- Firewall protection.
+- Database access restrictions.
+- Secure device communication.
+- Network monitoring.
+- Restricted administrative interfaces.
+
+## 8.5 Data security
+
+- Encryption in transit.
+- Protected backups.
+- Restricted data exports.
+- Audit logging.
+- Student privacy controls.
+- Retention and deletion policies.
+- Restricted movement-history access.
+
+## 8.6 Privacy
+
+The system shall minimize personal data collection.
+
+It shall restrict access to student information and movement history.
+
+The system shall not use biometric identification by default.
+
+It shall support applicable educational and child privacy requirements.
+
+# 9. NON-FUNCTIONAL REQUIREMENTS
+
+## 9.1 Performance
+
+| Requirement | Target |
+|---|---|
+| Student capacity | 1,000–5,000 |
+| Concurrent users | 100 initially |
+| Normal API response | Under 500 ms at p95 |
+| Access authorization | Under 500 ms at p95 |
+| Dashboard updates | Within 2 seconds under normal LAN conditions |
+| Event ingestion | 100 events/second initial test target |
+| Search response | Under 2 seconds for normal queries |
+
+These targets shall be validated through testing.
+
+## 9.2 Reliability
+
+The system shall support:
+
+- Automatic service recovery.
+- Event buffering.
+- Event synchronization.
+- Duplicate prevention.
+- Database integrity.
+- Error logging.
+- Device monitoring.
+- Backup and restoration.
+
+## 9.3 Availability
+
+The core system shall operate without internet connectivity.
+
+## 9.4 Scalability
+
+The system shall support future expansion in:
+
+- Students.
+- Buildings.
+- Gates.
+- RFID readers.
+- Devices.
+- Academic departments.
+- Historical records.
+
+## 9.5 Maintainability
+
+The system shall support:
+
+- Modular code.
+- Database migrations.
+- API versioning.
+- Automated testing.
+- Dependency locking.
+- Documentation.
+- Configuration management.
+- Software updates.
+
+## 9.6 Backup and recovery
+
+Initial recovery objectives:
+
+- RPO: 15 minutes or better.
+- RTO: 4 hours.
+
+The system shall support regular backup and restoration testing.
+
+# 10. OFFLINE OPERATION REQUIREMENTS
+
+## 10.1 Local operation
+
+The system shall operate using a local server and LAN.
+
+## 10.2 Internet independence
+
+The following functions shall not require internet connectivity:
+
+- Student registration.
+- RFID management.
+- Entrance and exit.
+- Attendance.
+- Crowd management.
+- Security monitoring.
+- Local reports.
+- AI inference.
+- Local user management.
+- Backup and recovery.
+
+## 10.3 Hardware offline operation
+
+RFID controllers shall maintain approved local access policies.
+
+They shall buffer events when the application server is temporarily unavailable and synchronize events after reconnection.
+
+## 10.4 External services
+
+External SMS, email, cloud backups and third-party notification services shall be optional.
+
+The system shall provide local alternatives.
+
+# 11. AI AND MACHINE LEARNING REQUIREMENTS
+
+## 11.1 AI architecture
+
+The AI engine shall operate locally.
+
+## 11.2 Supported analytics
+
+- Rush-hour forecasting.
+- Congestion forecasting.
+- Waiting-time estimation.
+- Traffic anomaly detection.
+- Attendance trend analysis.
+- Gate utilization analysis.
+
+## 11.3 Initial algorithms
+
+- Linear Regression.
+- Random Forest.
+- Gradient Boosting.
+- Isolation Forest.
+- Time-series forecasting.
+- Moving Average.
+
+## 11.4 Model lifecycle
+
+Every model shall maintain:
+
+- Model ID.
+- Model version.
+- Training dataset reference.
+- Training date.
+- Evaluation results.
+- Artifact location.
+- Approval status.
+- Deployment status.
+- Rollback information.
+
+## 11.5 AI governance
+
+AI shall provide decision support.
+
+It shall not autonomously impose student disciplinary measures or independently operate safety-critical gate controls.
+
+# 12. REPORTING REQUIREMENTS
+
+The system shall generate:
+
+- Student reports.
+- Attendance reports.
+- RFID reports.
+- Access reports.
+- Movement reports.
+- Gate traffic reports.
+- Occupancy reports.
+- Crowd reports.
+- Security reports.
+- Device reports.
+- Emergency reports.
+- Transportation reports.
+- AI reports.
+
+Reports shall support PDF and Excel formats.
+
+# 13. AUDIT AND LOGGING REQUIREMENTS
+
+The system shall log:
+
+- User logins.
+- Failed logins.
+- Student modifications.
+- Card assignments.
+- Card revocations.
+- Access decisions.
+- Gate-control commands.
+- Attendance corrections.
+- Permission modifications.
+- Security incidents.
+- Emergency events.
+- Device communication failures.
+- Backup operations.
+- AI model deployment.
+
+Audit records shall be protected from ordinary user modification.
+
+# 14. TESTING REQUIREMENTS
+
+## 14.1 Unit testing
+
+Each software module shall have unit tests.
+
+## 14.2 Integration testing
+
+Testing shall cover:
+
+- Frontend and backend.
+- Backend and database.
+- Backend and hardware gateway.
+- RFID and access control.
+- Sensors and occupancy.
+- Attendance and access events.
+- AI and analytics.
+- Parent portal and permissions.
+
+## 14.3 Hardware integration testing
+
+Testing shall verify:
+
+- Card authentication.
+- Gate authorization.
+- Passage confirmation.
+- Offline buffering.
+- Event synchronization.
+- Device recovery.
+- Emergency release.
+
+## 14.4 Performance testing
+
+Test scenarios shall include:
+
+- 5,000 registered students.
+- 100 concurrent application users.
+- 50 simulated hardware devices initially.
+- 100 events per second.
+- 100,000 simulated access events.
+- 1 million historical attendance records.
+- 72-hour continuous operation.
+
+## 14.5 Security testing
+
+Testing shall include:
+
+- Authentication.
+- Authorization.
+- Session protection.
+- SQL injection.
+- API access control.
+- Credential protection.
+- Network segmentation.
+- Audit-log integrity.
+- Backup security.
+
+# 15. ACCEPTANCE CRITERIA
+
+The software shall be accepted when:
+
+**AC-001:** Student registration operates correctly.
+
+**AC-002:** RFID cards can be assigned and revoked.
+
+**AC-003:** Secure card authentication operates correctly.
+
+**AC-004:** Authorized and unauthorized access is processed correctly.
+
+**AC-005:** Physical passage events are independently recorded.
+
+**AC-006:** Duplicate events are prevented.
+
+**AC-007:** Attendance calculations are accurate.
+
+**AC-008:** Occupancy calculations are reconciled against validated sensor data.
+
+**AC-009:** Crowd alerts operate correctly.
+
+**AC-010:** Device failures are detected.
+
+**AC-011:** Offline event synchronization works.
+
+**AC-012:** Parent permissions are correctly enforced.
+
+**AC-013:** Emergency procedures are tested.
+
+**AC-014:** AI models are evaluated before production deployment.
+
+**AC-015:** Backup restoration is successful.
+
+**AC-016:** Core functions operate without internet connectivity.
+
+**AC-017:** Role-based permissions operate correctly.
+
+**AC-018:** Audit records are maintained.
+
+**AC-019:** Performance targets are validated.
+
+**AC-020:** The system passes user acceptance testing.
+
+# 16. IMPLEMENTATION ROADMAP
+
+## Phase 1: Foundation
+- Requirements confirmation.
+- Architecture.
+- Development environment.
+- Database.
+- Local server.
+
+## Phase 2: Student management
+- Student registration.
+- Academic management.
+- Guardian management.
+- User management.
+
+## Phase 3: RFID
+- Card registration.
+- Card assignment.
+- Secure authentication.
+- Hardware gateway.
+
+## Phase 4: Access control
+- Entrance and exit.
+- Gate integration.
+- Controller integration.
+- Physical passage verification.
+
+## Phase 5: Attendance
+- Campus attendance.
+- Classroom attendance.
+- Attendance reports.
+
+## Phase 6: Crowd control
+- People counting.
+- Occupancy.
+- Congestion.
+- Traffic analytics.
+
+## Phase 7: Security and emergency
+- Security alerts.
+- Incident management.
+- Emergency procedures.
+- Evacuation accountability.
+
+## Phase 8: AI
+- Data preparation.
+- Model training.
+- Model evaluation.
+- Local inference.
+
+## Phase 9: Additional services
+- Parent portal.
+- Transportation.
+- Library.
+- Laboratory.
+
+## Phase 10: Deployment
+- Integration testing.
+- Security testing.
+- Performance testing.
+- Pilot deployment.
+- Staff training.
+- Production rollout.
+
+Estimated development duration: 26–30 weeks for a small experienced multidisciplinary team.
+
+# 17. FUTURE EXPANSION
+
+The architecture shall allow future integration with:
+
+- Smart classroom systems.
+- Smart library systems.
+- School bus tracking.
+- Digital student ID.
+- Campus digital twin.
+- Advanced AI analytics.
+- Energy management.
+- School ERP.
+- Learning management systems.
+- Examination management.
+- Cafeteria management.
+
+# 18. FINAL SYSTEM BASELINE
+
+| Item | Decision |
+|---|---|
+| Project | SmartCampus RFID |
+| Scope | Complete platform |
+| Institution | School / University |
+| Students | 1,000–5,000 |
+| Deployment | Local web server |
+| Internet | Not required for core functions |
+| RFID | 13.56 MHz |
+| Standard | ISO/IEC 14443 |
+| Secure card | DESFire EV2/EV3 class |
+| Backend | Node.js + Express |
+| Language | TypeScript |
+| Frontend | React + Material-UI |
+| Communication | REST + WebSocket |
+| Database | MySQL |
+| AI | Python |
+| Intelligence | AI + Traditional Analytics |
+| Hardware | RFID + Gates + Sensors |
+| Security | RBAC + Encryption + Audit |
+| Reports | PDF + Excel |
+
+# 19. FINAL REQUIREMENT
+
+SmartCampus RFID shall provide a secure, reliable, locally operated and intelligent educational institution management platform.
+
+Its primary purpose is to ensure that student identification, access authorization, physical movement, attendance, occupancy monitoring and emergency accountability are managed as distinct but integrated processes.
+
+The system shall be designed for safe operation, reliable hardware integration, student privacy, offline functionality and future institutional expansion.
+
+**END OF SOFTWARE REQUIREMENTS SPECIFICATION**
+
+# SMARTCAMPUS RFID
+# HARDWARE REQUIREMENTS SPECIFICATION (HRS)
+
+**Document ID:** SCR-HRS-001  
+**Version:** 1.0  
+**Status:** Proposed Baseline  
+**Project:** SmartCampus RFID  
+**System Name:** Intelligent Student Movement, Attendance, Security and Crowd Control System  
+**Deployment:** Local Web Server  
+**Target Capacity:** 1,000–5,000 Students  
+**RFID Technology:** 13.56 MHz HF RFID  
+**Date:** December 15, 2026
+
+---
+
+# 1. INTRODUCTION
+
+## 1.1 Purpose
+
+This Hardware Requirements Specification (HRS) defines the hardware requirements for the SmartCampus RFID system.
+
+It specifies the physical devices, electronic components, communication interfaces, server infrastructure, networking equipment, security hardware, power systems, installation requirements and hardware testing procedures.
+
+The hardware infrastructure shall support:
+
+- Student identification.
+- RFID card authentication.
+- Entrance and exit control.
+- Student movement monitoring.
+- Pedestrian counting.
+- Crowd management.
+- Automatic attendance.
+- Classroom and facility access.
+- School transportation integration.
+- Security monitoring.
+- Emergency management.
+- Local data processing.
+- Offline operation.
+
+## 1.2 Scope
+
+The hardware system shall support a school or university with approximately 1,000–5,000 registered students.
+
+The initial proposed configuration consists of:
+
+- Three main entrance locations.
+- Six pedestrian access lanes.
+- Twelve RFID readers.
+- Six access controllers.
+- Six bidirectional people-counting systems.
+- Central local server infrastructure.
+- Local network infrastructure.
+- Security monitoring workstations.
+
+Final quantities shall be verified through campus surveys, pedestrian-flow calculations and hardware compatibility testing.
+
+## 1.3 System objectives
+
+1. Provide reliable student identification.
+2. Control authorized pedestrian access.
+3. Record physical entrance and exit events.
+4. Monitor student movement.
+5. Detect congestion.
+6. Provide hardware-level offline functionality.
+7. Maintain reliable event records.
+8. Support emergency procedures.
+9. Integrate with the SmartCampus software platform.
+
+# 2. HARDWARE ARCHITECTURE
+
+## 2.1 General architecture
+
+The hardware system consists of:
+
+1. Student RFID credentials.
+2. RFID reading devices.
+3. Access controllers.
+4. Electronic pedestrian gates.
+5. Passage detection sensors.
+6. Occupancy monitoring devices.
+7. CCTV equipment.
+8. Local hardware gateway.
+9. Central application server.
+10. Database server.
+11. Network infrastructure.
+12. Power protection equipment.
+
+## 2.2 Hardware communication architecture
+
+RFID Card
+    |
+    v
+RFID Reader
+    |
+    v
+Access Controller
+    |
+    +----> Turnstile / Gate
+    |
+    +----> Passage Sensors
+    |
+    v
+Local Hardware Gateway
+    |
+    v
+Local Application Server
+    |
+    v
+MySQL Database
+
+CCTV and additional sensors shall communicate through their designated local network or hardware interfaces.
+
+# 3. RFID HARDWARE REQUIREMENTS
+
+## 3.1 RFID technology
+
+**HRS-RFID-001:** The system shall use 13.56 MHz HF RFID technology.
+
+**HRS-RFID-002:** RFID readers shall support ISO/IEC 14443-compatible secure credentials.
+
+**HRS-RFID-003:** The preferred card family shall be MIFARE DESFire EV2, EV3 or an equivalent secure credential technology.
+
+**HRS-RFID-004:** Readers shall support cryptographic card authentication.
+
+**HRS-RFID-005:** The system shall not depend exclusively on publicly readable card UID values.
+
+**HRS-RFID-006:** Readers shall provide documented integration interfaces.
+
+**HRS-RFID-007:** Readers shall support local network operation.
+
+**HRS-RFID-008:** Reader communication shall be protected against unauthorized access and replay attacks.
+
+## 3.2 RFID student cards
+
+**HRS-CARD-001:** Each registered student shall receive a unique RFID credential.
+
+**HRS-CARD-002:** The card shall support the selected secure authentication mechanism.
+
+**HRS-CARD-003:** Cards shall be replaceable.
+
+**HRS-CARD-004:** Lost cards shall be capable of revocation.
+
+**HRS-CARD-005:** Card authentication keys shall be managed securely.
+
+**HRS-CARD-006:** The initial card inventory shall include 5,500 cards.
+
+**HRS-CARD-007:** Cards shall be suitable for daily school use.
+
+**HRS-CARD-008:** Cards shall support an institutional identification design.
+
+## 3.3 RFID readers
+
+**HRS-READER-001:** The system shall initially provide 12 RFID readers.
+
+**HRS-READER-002:** Each reader shall be assigned a unique device identifier.
+
+**HRS-READER-003:** Readers shall provide authentication results to the access controller.
+
+**HRS-READER-004:** Readers shall provide operational status information.
+
+**HRS-READER-005:** Readers shall support the selected communication protocol.
+
+**HRS-READER-006:** Readers shall support configurable reading behavior.
+
+**HRS-READER-007:** Readers shall be protected against unauthorized physical access.
+
+**HRS-READER-008:** Reader failure shall generate a device health alert.
+
+# 4. ACCESS CONTROL HARDWARE
+
+## 4.1 Access controllers
+
+**HRS-ACCESS-001:** The initial system shall provide six access controllers.
+
+**HRS-ACCESS-002:** Each controller shall manage its assigned pedestrian lane.
+
+**HRS-ACCESS-003:** Controllers shall support local authorization policies.
+
+**HRS-ACCESS-004:** Controllers shall support secure communication with the local server.
+
+**HRS-ACCESS-005:** Controllers shall support local event buffering.
+
+**HRS-ACCESS-006:** Controllers shall preserve event timestamps and unique event identifiers.
+
+**HRS-ACCESS-007:** Controllers shall detect communication failures.
+
+**HRS-ACCESS-008:** Controllers shall support configurable offline access policies.
+
+**HRS-ACCESS-009:** Controllers shall provide a controlled interface for emergency release.
+
+## 4.2 Turnstiles and gates
+
+**HRS-GATE-001:** The initial installation shall include six pedestrian turnstiles or equivalent access-controlled lanes.
+
+**HRS-GATE-002:** Gates shall support controller-based authorization.
+
+**HRS-GATE-003:** Gates shall provide passage status feedback where supported.
+
+**HRS-GATE-004:** Gates shall support appropriate emergency egress arrangements.
+
+**HRS-GATE-005:** Gates shall have suitable mechanical and electrical protection.
+
+**HRS-GATE-006:** Gates shall support maintenance and manual operation.
+
+**HRS-GATE-007:** Gate operation shall not compromise accessibility requirements.
+
+**HRS-GATE-008:** Emergency release shall not depend exclusively on the application server or internet connectivity.
+
+# 5. PEOPLE-COUNTING HARDWARE
+
+## 5.1 Bidirectional sensors
+
+**HRS-SENSOR-001:** Each controlled pedestrian lane shall have an appropriate bidirectional passage-counting system.
+
+**HRS-SENSOR-002:** Sensors shall distinguish entry and exit directions.
+
+**HRS-SENSOR-003:** Sensors shall provide passage counts.
+
+**HRS-SENSOR-004:** Sensors shall support timestamped event reporting.
+
+**HRS-SENSOR-005:** Sensors shall provide operational health information where supported.
+
+**HRS-SENSOR-006:** Sensor installation shall minimize missed counts and double counts.
+
+**HRS-SENSOR-007:** Sensor accuracy shall be evaluated under realistic pedestrian-flow conditions.
+
+## 5.2 Occupancy monitoring
+
+**HRS-OCCUPANCY-001:** The system shall support occupancy monitoring for configured campus zones.
+
+**HRS-OCCUPANCY-002:** Occupancy measurements shall be based on validated physical counting data.
+
+**HRS-OCCUPANCY-003:** Sensor measurements shall be timestamped.
+
+**HRS-OCCUPANCY-004:** Sensor failures shall be identifiable.
+
+**HRS-OCCUPANCY-005:** Occupancy data shall be synchronized with the local management server.
+
+# 6. CCTV HARDWARE
+
+**HRS-CCTV-001:** The initial deployment shall support 6–12 local IP cameras.
+
+**HRS-CCTV-002:** Cameras shall support local network operation.
+
+**HRS-CCTV-003:** Cameras shall support a documented local video protocol.
+
+**HRS-CCTV-004:** Camera access shall be restricted to authorized security personnel.
+
+**HRS-CCTV-005:** Video storage shall follow institutional retention policies.
+
+**HRS-CCTV-006:** Camera failure shall generate an alert where supported.
+
+**HRS-CCTV-007:** CCTV shall be supplementary security equipment and shall not be required for normal RFID access authorization.
+
+# 7. SERVER HARDWARE REQUIREMENTS
+
+## 7.1 Main server
+
+The main server shall host:
+
+- Backend API.
+- Web application.
+- MySQL database.
+- WebSocket services.
+- Hardware integration services.
+- Reporting services.
+- AI inference services.
+- Administrative services.
+
+### Proposed minimum server configuration
+
+| Component | Minimum proposed specification |
+|---|---|
+| CPU | 8-core 64-bit processor |
+| RAM | 32 GB |
+| Storage | 1 TB enterprise SSD |
+| Network | Dual Gigabit Ethernet |
+| Operating system | Supported 64-bit server OS |
+| UPS | Compatible online or line-interactive UPS |
+| Backup | Separate backup storage |
+
+### Recommended configuration
+
+| Component | Recommended specification |
+|---|---|
+| CPU | 12–16 cores |
+| RAM | 64 GB |
+| Storage | 2 × 1 TB SSD, redundant configuration |
+| Network | Dual 1/10 Gigabit Ethernet |
+| Backup | Dedicated NAS or backup server |
+| Power | Protected redundant power where feasible |
+
+Storage sizing shall account for database growth, logs, CCTV storage, backup retention and AI datasets.
+
+CCTV storage should preferably use separate storage infrastructure.
+
+## 7.2 Backup server
+
+**HRS-SERVER-001:** The system shall provide a separate local backup destination.
+
+**HRS-SERVER-002:** Backup storage shall support scheduled backups.
+
+**HRS-SERVER-003:** Backup storage shall support restricted administrative access.
+
+**HRS-SERVER-004:** Backup data shall be encrypted.
+
+**HRS-SERVER-005:** Backup restoration shall be periodically tested.
+
+# 8. NETWORK HARDWARE
+
+## 8.1 Network switches
+
+- Managed Ethernet switches shall be used.
+- VLAN configuration shall be supported.
+- Network monitoring shall be supported.
+- Device communication shall be restricted.
+- PoE shall be available where required.
+- Switch capacity shall accommodate the planned device count.
+
+## 8.2 Network segmentation
+
+The network shall provide separate logical segments for:
+
+1. Application servers.
+2. RFID hardware.
+3. CCTV equipment.
+4. Administrative computers.
+5. Guest access.
+6. Backup infrastructure.
+
+## 8.3 Network performance
+
+- Minimum Gigabit Ethernet for the server backbone.
+- Reliable communication for access controllers.
+- Appropriate bandwidth for CCTV.
+- Protected hardware management interfaces.
+- Local time synchronization.
+- Network monitoring.
+
+# 9. POWER REQUIREMENTS
+
+**HRS-POWER-001:** Server infrastructure shall have UPS protection.
+
+**HRS-POWER-002:** Network switches shall have appropriate backup power.
+
+**HRS-POWER-003:** Gate controllers shall have appropriate power protection.
+
+**HRS-POWER-004:** Emergency release systems shall comply with applicable safety requirements.
+
+**HRS-POWER-005:** Power restoration shall not cause duplicate access events.
+
+**HRS-POWER-006:** Hardware shall recover safely following power interruptions.
+
+# 10. HARDWARE COMMUNICATION INTERFACES
+
+The hardware integration layer shall support applicable interfaces:
+
+- Ethernet.
+- TCP/IP.
+- USB.
+- USB Serial.
+- RS-485.
+- Relay contacts.
+- Digital inputs and outputs.
+- Vendor-specific SDKs.
+- ONVIF-compatible CCTV integration where supported.
+
+The exact protocol shall be selected according to the chosen manufacturer and device model.
+
+# 11. HARDWARE QUANTITY AND BOM
+
+| No. | Component | Quantity |
+|---|---|---:|
+| 1 | Secure RFID readers | 12 |
+| 2 | RFID student cards | 5,500 |
+| 3 | Access controllers | 6 |
+| 4 | Pedestrian turnstiles | 6 |
+| 5 | Bidirectional people counters | 6 |
+| 6 | Gate position sensors | 6 sets |
+| 7 | Emergency release equipment | As required |
+| 8 | Main server | 1 |
+| 9 | Backup server or NAS | 1 |
+| 10 | Managed network switches | 2–3 |
+| 11 | UPS systems | 2 or more |
+| 12 | IP CCTV cameras | 6–12 |
+| 13 | Security workstation | 1–2 |
+| 14 | Administrator workstations | 2–5 |
+| 15 | Network cabling | As required |
+| 16 | Card printer | 1 optional |
+| 17 | Installation accessories | As required |
+
+# 12. HARDWARE RELIABILITY
+
+The hardware shall:
+
+- Support continuous school operation.
+- Recover from temporary network interruptions.
+- Preserve buffered events.
+- Support device health monitoring.
+- Support maintenance without unnecessary system-wide interruption.
+- Provide reliable timestamps.
+- Support controlled replacement.
+- Preserve safety functionality during application failure.
+
+# 13. HARDWARE TESTING REQUIREMENTS
+
+Testing shall include:
+
+1. RFID authentication testing.
+2. Card revocation testing.
+3. Reader communication testing.
+4. Controller communication testing.
+5. Turnstile operation testing.
+6. Bidirectional counting accuracy testing.
+7. Device disconnection testing.
+8. Offline operation testing.
+9. Power interruption testing.
+10. Event synchronization testing.
+11. Emergency release testing.
+12. Network security testing.
+13. Long-duration operation testing.
+
+# 14. HARDWARE ACCEPTANCE CRITERIA
+
+The hardware shall be accepted when:
+
+- All selected readers authenticate supported credentials.
+- All controllers communicate correctly.
+- All gates operate according to approved access policies.
+- Physical passage counting is validated.
+- Device events are buffered during communication interruptions.
+- Events synchronize after recovery.
+- Emergency release operates independently as designed.
+- Power protection is operational.
+- Network segmentation is verified.
+- Hardware health monitoring works.
+- Hardware integration passes the approved test plan.
+
+# 15. MAINTENANCE REQUIREMENTS
+
+- Periodic reader inspection.
+- Card inventory management.
+- Gate mechanical inspection.
+- Sensor calibration.
+- Network inspection.
+- UPS testing.
+- Backup verification.
+- Device firmware maintenance.
+- Security key management.
+- Hardware replacement documentation.
+
+# 16. FINAL HARDWARE DESIGN PRINCIPLE
+
+SmartCampus RFID shall use secure 13.56 MHz RFID credentials, locally managed access controllers, independently verified physical passage sensors and a protected local server infrastructure.
+
+All critical physical access and emergency functions shall remain safe and operational during internet, application server and network interruptions according to the approved hardware safety design.
+
+**END OF HARDWARE REQUIREMENTS SPECIFICATION**
+
